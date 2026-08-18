@@ -4518,10 +4518,13 @@
   }
 
   function enemyTypeForRow(r, wave) {
-    // Új ellenféltípusok fokozatosan jelennek meg, hogy a korai hullámok tanulhatók maradjanak.
-    if (wave >= 12 && r === 3 && wave % 4 === 1) return 'hunter';   // oldalirányban követi a játékost
-    if (wave >= 8 && r === 0 && wave % 5 === 2) return 'sniper';    // ritkán, de pontosan céloz
-    if (wave >= 4 && r === 2 && wave % 4 === 0) return 'dart';      // gyors cikázó elfogó
+    // Fokozatosan nyíló archetípusok: az új ellenfelek saját mozgással és támadással érkeznek.
+    if (wave >= 22 && r === 0 && wave % 6 === 4) return 'carrier';   // drónokat indító nehéz hordozó
+    if (wave >= 18 && r === 2 && wave % 5 === 3) return 'guardian'; // energiapajzsos őrszem
+    if (wave >= 15 && r === 1 && wave % 6 === 2) return 'specter';  // fázisugrásos támadó
+    if (wave >= 12 && r === 3 && wave % 4 === 1) return 'hunter';
+    if (wave >= 8 && r === 0 && wave % 5 === 2) return 'sniper';
+    if (wave >= 4 && r === 2 && wave % 4 === 0) return 'dart';
     if (r === 0 && wave % 3 === 0) return 'tough';
     if (r === 1 && wave % 4 === 0) return 'saucer';
     if (wave >= 6 && r === 2 && wave % 5 === 0) return 'bomber';
@@ -4537,6 +4540,10 @@
       case 'dart':    return { w: 28, h: 26, hp: Math.max(1, normalHp - 1) };
       case 'sniper':  return { w: 38, h: 32, hp: 2 + Math.floor(wave / 8) };
       case 'hunter':  return { w: 42, h: 34, hp: 3 + Math.floor(wave / 7) };
+      case 'specter': return { w: 40, h: 32, hp: 3 + Math.floor(wave / 8) };
+      case 'guardian':return { w: 46, h: 40, hp: 4 + Math.floor(wave / 7), shield: 2 + Math.floor(wave / 18) };
+      case 'carrier': return { w: 54, h: 42, hp: 7 + Math.floor(wave / 6) };
+      case 'drone':   return { w: 22, h: 20, hp: 1 + Math.floor(wave / 16) };
       default:        return { w: 34, h: 30, hp: normalHp };
     }
   }
@@ -4549,16 +4556,19 @@
 
   // ---------- Boss archetypes: distinct look, 3 combat phases, attack pattern, death animation ----------
   const BOSS_ARCHETYPES = [
-    { name: 'Pusztító',       colors: ['#ff3366', '#550022'], deathColor: '#ff5533', pattern: 'fan' },
-    { name: 'Örvénylő',       colors: ['#aa33ff', '#220055'], deathColor: '#cc66ff', pattern: 'spiral' },
-    { name: 'Kristály Titán', colors: ['#33ffcc', '#004433'], deathColor: '#66ffdd', pattern: 'wall' }
+    { name: 'Pusztító',       colors: ['#ff3366', '#550022'], deathColor: '#ff5533', pattern: 'fan', model: 'destroyer' },
+    { name: 'Örvénylő',       colors: ['#aa33ff', '#220055'], deathColor: '#cc66ff', pattern: 'spiral', model: 'vortex' },
+    { name: 'Kristály Titán', colors: ['#33ffcc', '#004433'], deathColor: '#66ffdd', pattern: 'wall', model: 'crystal' },
+    { name: 'Fekete Erőd',    colors: ['#ff9b38', '#351300'], deathColor: '#ffb347', pattern: 'fan', model: 'fortress' },
+    { name: 'Void Szeráf',    colors: ['#66a3ff', '#10094b'], deathColor: '#8fd3ff', pattern: 'spiral', model: 'seraph' }
   ];
   // 50. hullám külön, stilizált sci-fi boss karaktere.
   const ORBAN_BOSS_ARCHETYPE = {
     name: 'Orbán Viktor',
     colors: ['#ff5a5a', '#4d0810'],
     deathColor: '#ffcc55',
-    pattern: 'orban'
+    pattern: 'orban',
+    model: 'orban'
   };
 
   function bossCombatPhase(en) {
@@ -4643,6 +4653,13 @@
       for (let c=0; c<cols; c++) {
         const type = enemyTypeForRow(r, wave);
         const stats = enemyStats(type, wave);
+        const elite = wave >= 12 && type !== 'drone' && Math.random() < Math.min(0.17, 0.045 + wave * 0.0022);
+        if (elite) {
+          stats.hp = Math.ceil(stats.hp * 1.55);
+          stats.w += 4;
+          stats.h += 4;
+          if (stats.shield) stats.shield += 1;
+        }
         const tx = startX + c*spacingX;
         const ty = 60 + r*55;
         const start = computeEntryStart(pattern, tx, ty, c, r, cols);
@@ -4655,7 +4672,11 @@
           formationY: ty,
           hp: stats.hp,
           maxHp: stats.hp,
+          shield: stats.shield || 0,
+          maxShield: stats.shield || 0,
           fireCooldown: Math.random()*200 + 100,
+          spawnCooldown: type === 'carrier' ? 170 + Math.random()*90 : 0,
+          elite,
           type,
           phase: Math.random()*Math.PI*2,
           entry: {
@@ -4972,38 +4993,58 @@
     threeRenderer = new THREE.WebGLRenderer({ canvas: tc, alpha: true, antialias: true });
     threeRenderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     threeRenderer.setSize(window.innerWidth, window.innerHeight);
+    threeRenderer.setClearColor(0x000006, 1);
     threeScene = new THREE.Scene();
-    threeScene.fog = new THREE.FogExp2(0x05051f, 0.0025);
-    threeCamera = new THREE.PerspectiveCamera(70, window.innerWidth / window.innerHeight, 0.1, 2000);
-    threeCamera.position.z = 5;
+    threeScene.fog = new THREE.FogExp2(0x05051f, 0.0022);
+    threeCamera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 2000);
+    threeCamera.position.set(0, 0, 6);
 
-    const starCount = settings.vfxQuality === 'low' ? 650 : (settings.vfxQuality === 'medium' ? 1100 : 1600);
+    const starCount = settings.vfxQuality === 'low' ? 700 : (settings.vfxQuality === 'medium' ? 1250 : 1900);
     const positions = new Float32Array(starCount * 3);
     for (let i = 0; i < starCount; i++) {
-      positions[i*3]   = (Math.random() - 0.5) * 500;
-      positions[i*3+1] = (Math.random() - 0.5) * 500;
-      positions[i*3+2] = -Math.random() * 900;
+      positions[i*3] = (Math.random() - 0.5) * 520;
+      positions[i*3+1] = (Math.random() - 0.5) * 420;
+      positions[i*3+2] = -Math.random() * 1000;
     }
     const starGeo = new THREE.BufferGeometry();
     starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const starMat = new THREE.PointsMaterial({ color: 0x7fffd4, size: 1.6, transparent: true, opacity: 0.9 });
+    const starMat = new THREE.PointsMaterial({ color: 0x9ffff7, size: 1.45, transparent: true, opacity: 0.92 });
     threeStars = new THREE.Points(starGeo, starMat);
     threeScene.add(threeStars);
 
+    // Távoli bolygó és hold: mélységet ad, de nem zavarja a hitboxokat.
+    const planet = new THREE.Mesh(
+      new THREE.SphereGeometry(26, 32, 24),
+      new THREE.MeshStandardMaterial({ color: 0x243a88, roughness: 0.86, metalness: 0.05, emissive: 0x07102d })
+    );
+    planet.position.set(58, -18, -210);
+    threeScene.add(planet);
+    const moon = new THREE.Mesh(
+      new THREE.SphereGeometry(7, 20, 16),
+      new THREE.MeshStandardMaterial({ color: 0x6e7180, roughness: 1 })
+    );
+    moon.position.set(-42, 25, -165);
+    threeScene.add(moon);
+
     threeAsteroids = [];
-    for (let i = 0; i < 10; i++) {
-      const geo = new THREE.IcosahedronGeometry(1.5 + Math.random()*3, 0);
-      const mat = new THREE.MeshStandardMaterial({ color: 0x556688, flatShading: true, roughness: 0.9 });
+    const asteroidCount = settings.vfxQuality === 'low' ? 8 : (settings.vfxQuality === 'medium' ? 14 : 20);
+    for (let i = 0; i < asteroidCount; i++) {
+      const geo = i % 3 === 0 ? new THREE.DodecahedronGeometry(1.5 + Math.random()*3.2, 0) : new THREE.IcosahedronGeometry(1.3 + Math.random()*3.5, 0);
+      const mat = new THREE.MeshStandardMaterial({ color: i%2 ? 0x4b5368 : 0x677087, flatShading: true, roughness: 0.92, metalness: 0.08 });
       const mesh = new THREE.Mesh(geo, mat);
-      mesh.position.set((Math.random()-0.5)*70, (Math.random()-0.5)*45, -60 - Math.random()*400);
+      mesh.position.set((Math.random()-0.5)*86, (Math.random()-0.5)*54, -55 - Math.random()*500);
+      mesh.scale.set(0.75 + Math.random()*0.8, 0.7 + Math.random()*0.9, 0.7 + Math.random()*1.1);
       threeScene.add(mesh);
       threeAsteroids.push(mesh);
     }
 
-    const dl = new THREE.DirectionalLight(0x00ffff, 1.3);
-    dl.position.set(2, 3, 5);
-    threeScene.add(dl);
-    threeScene.add(new THREE.AmbientLight(0x223344, 1.2));
+    const key = new THREE.DirectionalLight(0x6fffff, 1.55);
+    key.position.set(8, 10, 7);
+    threeScene.add(key);
+    const rim = new THREE.DirectionalLight(0xaa55ff, 0.72);
+    rim.position.set(-7, -4, 2);
+    threeScene.add(rim);
+    threeScene.add(new THREE.AmbientLight(0x182342, 1.28));
   }
 
   function onThreeResize() {
@@ -5018,22 +5059,25 @@
     requestAnimationFrame(animate3D);
     if (!threeInited) return;
     if (state !== 'paused') {
-      threeStars.rotation.z += 0.0003;
-      threeStars.position.z += 0.7;
-      if (threeStars.position.z > 300) threeStars.position.z = 0;
+      threeStars.rotation.z += 0.00024;
+      threeStars.position.z += 0.66;
+      if (threeStars.position.z > 320) threeStars.position.z = 0;
       for (const a of threeAsteroids) {
-        a.position.z += 0.55;
-        a.rotation.x += 0.004; a.rotation.y += 0.006;
-        if (a.position.z > 10) {
-          a.position.z = -400;
-          a.position.x = (Math.random()-0.5)*70;
-          a.position.y = (Math.random()-0.5)*45;
+        a.position.z += 0.48;
+        a.rotation.x += 0.0035;
+        a.rotation.y += 0.0055;
+        if (a.position.z > 18) {
+          a.position.z = -500;
+          a.position.x = (Math.random()-0.5)*86;
+          a.position.y = (Math.random()-0.5)*54;
         }
       }
     }
-    // gentle camera drift synced to ship position for a cockpit feel
-    threeCamera.position.x = ((player.x + player.w/2) / canvas.width - 0.5) * 2;
-    threeCamera.lookAt(0,0,-10);
+    const tx = ((player.x + player.w/2) / canvas.width - 0.5) * 2.8;
+    const ty = -((player.y + player.h/2) / canvas.height - 0.5) * 1.1;
+    threeCamera.position.x += (tx - threeCamera.position.x) * 0.045;
+    threeCamera.position.y += (ty - threeCamera.position.y) * 0.04;
+    threeCamera.lookAt(0,0,-18);
     threeRenderer.render(threeScene, threeCamera);
   }
 
@@ -5884,6 +5928,37 @@
         en.baseX = Math.max(8, Math.min(canvas.width - en.w - 8, en.baseX));
         en.x = en.baseX + Math.sin(en.phase * 1.4) * 14;
         en.y += 0.18;
+      } else if (en.type === 'specter') {
+        // Rövid fázisugrás: kiszámítható hullámban oldalra teleportál, nem közvetlenül a játékosra.
+        en.x = en.baseX + Math.sin(en.phase * 2.15) * 54;
+        if (frame % 150 === 0) en.baseX = Math.max(12, Math.min(canvas.width-en.w-12, en.baseX + (Math.random()<0.5?-55:55)));
+        en.y += 0.11;
+      } else if (en.type === 'guardian') {
+        en.x = en.baseX + Math.sin(en.phase * 0.62) * 20;
+        en.y += 0.065;
+      } else if (en.type === 'carrier') {
+        en.x = en.baseX + Math.sin(en.phase * 0.48) * 16;
+        en.y += 0.045;
+        en.spawnCooldown--;
+        if (en.spawnCooldown <= 0 && enemies.filter(x => x.type === 'drone').length < 8) {
+          en.spawnCooldown = 220 + Math.random()*100;
+          for (const dir of [-1,1]) {
+            const ds = enemyStats('drone', wave);
+            enemies.push({
+              x: en.x + en.w/2 - ds.w/2 + dir*12, y: en.y + en.h*0.65,
+              w: ds.w, h: ds.h, baseX: en.x + en.w/2 + dir*42, formationY: en.y + 55,
+              hp: ds.hp, maxHp: ds.hp, fireCooldown: 70 + Math.random()*90,
+              type:'drone', phase:Math.random()*Math.PI*2, entry:null, droneLife:420
+            });
+          }
+        }
+      } else if (en.type === 'drone') {
+        const targetX = player.x + player.w/2 - en.w/2;
+        en.x += Math.max(-1.8, Math.min(1.8, (targetX-en.x)*0.012));
+        en.x += Math.sin(en.phase*3.4)*0.8;
+        en.y += 0.42;
+        en.droneLife = (en.droneLife || 420) - 1;
+        if (en.droneLife <= 0) en.hp = 0;
       } else {
         en.x = en.baseX + Math.sin(en.phase) * 30;
         en.y += en.type === 'bomber' ? 0.1 : 0.15;
@@ -5894,6 +5969,10 @@
       const waveFactor = Math.min(wave, 30);
       let fireChance = Math.min(0.05, 0.014 + waveFactor * 0.0016);
       let cooldownMin = Math.max(45, 170 - waveFactor * 5);
+      if (en.elite) {
+        fireChance = Math.min(0.065, fireChance + 0.006);
+        cooldownMin = Math.max(38, cooldownMin - 15);
+      }
       if (en.type === 'dart') {
         fireChance = Math.min(0.055, fireChance + 0.008);
         cooldownMin = Math.max(48, 145 - waveFactor * 3);
@@ -5903,6 +5982,18 @@
       } else if (en.type === 'hunter') {
         fireChance = Math.min(0.06, fireChance + 0.012);
         cooldownMin = Math.max(42, 135 - waveFactor * 3);
+      } else if (en.type === 'specter') {
+        fireChance = Math.min(0.048, fireChance + 0.007);
+        cooldownMin = Math.max(62, 165 - waveFactor * 3);
+      } else if (en.type === 'guardian') {
+        fireChance = Math.min(0.042, fireChance + 0.004);
+        cooldownMin = Math.max(70, 185 - waveFactor * 3);
+      } else if (en.type === 'carrier') {
+        fireChance = Math.min(0.036, fireChance + 0.002);
+        cooldownMin = Math.max(88, 215 - waveFactor * 2);
+      } else if (en.type === 'drone') {
+        fireChance = Math.min(0.045, fireChance + 0.006);
+        cooldownMin = Math.max(58, 150 - waveFactor * 2);
       }
 
       if (en.fireCooldown <= 0 && Math.random() < fireChance) {
@@ -5938,6 +6029,20 @@
           const vy = (dy/len) * speed;
           enemyBullets.push({ x: bx, y: by, w: 7, h: 13, vy, vx: vx - 0.7, kind: 'hunter' });
           enemyBullets.push({ x: bx, y: by, w: 7, h: 13, vy, vx: vx + 0.7, kind: 'hunter' });
+        } else if (en.type === 'specter') {
+          const dx = (player.x + player.w/2) - (bx + 3), dy = player.y - by;
+          const len = Math.max(1, Math.hypot(dx,dy));
+          const sp = Math.min(8.1, 6.1 + wave*0.05);
+          enemyBullets.push({x:bx,y:by,w:6,h:12,vx:(dx/len)*sp,vy:(dy/len)*sp,kind:'specter'});
+        } else if (en.type === 'guardian') {
+          enemyBullets.push({x:bx-3,y:by,w:6,h:12,vy:bvy*0.85,vx:-1.7,kind:'guardian'});
+          enemyBullets.push({x:bx,y:by,w:6,h:12,vy:bvy*0.92,vx:0,kind:'guardian'});
+          enemyBullets.push({x:bx+3,y:by,w:6,h:12,vy:bvy*0.85,vx:1.7,kind:'guardian'});
+        } else if (en.type === 'carrier') {
+          enemyBullets.push({x:bx-6,y:by,w:7,h:14,vy:bvy*0.72,vx:-1.1,kind:'carrier'});
+          enemyBullets.push({x:bx+6,y:by,w:7,h:14,vy:bvy*0.72,vx:1.1,kind:'carrier'});
+        } else if (en.type === 'drone') {
+          enemyBullets.push({x:bx,y:by,w:5,h:10,vy:bvy*0.92,vx:Math.sin(en.phase)*1.25,kind:'drone'});
         } else {
           enemyBullets.push({ x: bx, y: by, w: 6, h: 12, vy: bvy, vx: 0 });
         }
@@ -5953,7 +6058,13 @@
     for (const b of bullets) {
       for (const en of enemies) {
         if (en.hp > 0 && !en.dying && rectsOverlap(b, en)) {
-          en.hp -= instantKill ? en.hp : (b.damage || 1);
+          const hitDamage = instantKill ? en.hp + (en.shield || 0) : (b.damage || 1);
+          if ((en.shield || 0) > 0 && !instantKill) {
+            en.shield = Math.max(0, en.shield - hitDamage);
+            spawnParticles(b.x + b.w/2, b.y + b.h/2, '#55eaff', 5);
+          } else {
+            en.hp -= instantKill ? en.hp : hitDamage;
+          }
           b.y = -1000;
           if (en.hp <= 0) {
             if (en.type === 'boss') {
@@ -5980,16 +6091,16 @@
               maybeDropPowerup(en.x + en.w/3, en.y + en.h/2);
             } else {
               spawnParticles(en.x + en.w/2, en.y + en.h/2, '#ff00ff', 14);
-              const scoreByType = { tough: 25, saucer: 18, bomber: 22, spinner: 20, dart: 16, sniper: 32, hunter: 38 };
-              score += scoreByType[en.type] || 10;
+              const scoreByType = { tough:25, saucer:18, bomber:22, spinner:20, dart:16, sniper:32, hunter:38, specter:42, guardian:55, carrier:80, drone:12 };
+              score += (scoreByType[en.type] || 10) * (en.elite ? 2 : 1);
               retention.totalKills++;
               retention.bestScore = Math.max(retention.bestScore || 0, score);
               trackDaily('kills', 1);
               trackDaily('score', score, 'max');
               addPilotXp(2);
               saveRetention();
-              const coinByType = { tough: 3, saucer: 2, bomber: 3, spinner: 3, dart: 2, sniper: 4, hunter: 5 };
-              addCoins(coinByType[en.type] || 1);
+              const coinByType = { tough:3, saucer:2, bomber:3, spinner:3, dart:2, sniper:4, hunter:5, specter:5, guardian:7, carrier:10, drone:1 };
+              addCoins((coinByType[en.type] || 1) * (en.elite ? 2 : 1));
               updateHighScore();
               maybeDropPowerup(en.x + en.w/2, en.y + en.h/2);
               playExplosion(en.type === 'tough');
@@ -6295,27 +6406,44 @@
       ctx.fillRect(w*0.64, h*0.54, w*0.22, h*0.12);
     } else {
       const grad = ctx.createLinearGradient(0,0,0,h);
-      grad.addColorStop(0, '#f4fbff');
-      grad.addColorStop(0.42, shipCfg.color);
+      grad.addColorStop(0, '#fff8ed');
+      grad.addColorStop(0.36, shipCfg.color);
       grad.addColorStop(1, shipId === 'falcon' ? '#6d185f' : (shipId === 'phantom' ? '#321d66' : (shipId === 'nova' ? '#173d88' : '#0044aa')));
       ctx.fillStyle = grad;
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = shipCfg.color;
       ctx.beginPath();
       ctx.moveTo(w/2, 0);
-      ctx.lineTo(w, h);
-      ctx.lineTo(w/2, h*0.7);
-      ctx.lineTo(0, h);
+      ctx.lineTo(w*0.84, h*0.24);
+      ctx.lineTo(w, h*0.74);
+      ctx.lineTo(w*0.67, h*0.84);
+      ctx.lineTo(w*0.56, h);
+      ctx.lineTo(w*0.44, h);
+      ctx.lineTo(w*0.33, h*0.84);
+      ctx.lineTo(0, h*0.74);
+      ctx.lineTo(w*0.16, h*0.24);
       ctx.closePath();
-      ctx.shadowBlur = 16;
-      ctx.shadowColor = shipCfg.color;
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.strokeStyle = 'rgba(0,60,90,0.6)';
+      ctx.fillStyle = 'rgba(255,255,255,0.22)';
+      ctx.beginPath();
+      ctx.moveTo(w*0.5, h*0.08);
+      ctx.lineTo(w*0.7, h*0.56);
+      ctx.lineTo(w*0.5, h*0.44);
+      ctx.lineTo(w*0.3, h*0.56);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(36,24,18,0.45)';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.moveTo(w/2, h*0.15);
-      ctx.lineTo(w/2, h*0.7);
-      ctx.moveTo(w*0.3, h*0.55);
-      ctx.lineTo(w*0.7, h*0.55);
+      ctx.moveTo(w/2, h*0.14);
+      ctx.lineTo(w/2, h*0.77);
+      ctx.moveTo(w*0.2, h*0.67);
+      ctx.lineTo(w*0.8, h*0.67);
+      ctx.moveTo(w*0.26, h*0.32);
+      ctx.lineTo(w*0.12, h*0.73);
+      ctx.moveTo(w*0.74, h*0.32);
+      ctx.lineTo(w*0.88, h*0.73);
       ctx.stroke();
     }
 
@@ -6346,9 +6474,27 @@
       dart: ['#55ddff', '#005588'],
       sniper: ['#ff66cc', '#660044'],
       hunter: ['#aaff55', '#336600'],
+      specter: ['#8f7cff', '#24166a'],
+      guardian: ['#55eaff', '#063c62'],
+      carrier: ['#ffb347', '#5d2600'],
+      drone: ['#ffec7a', '#8b6200'],
       boss: ['#ff3366', '#550022']
     };
     const [c1, c2] = (en.type === 'boss' && en.archetype) ? en.archetype.colors : (colors[en.type] || colors.basic);
+
+    if (en.elite && en.type !== 'boss') {
+      const elitePulse = 0.65 + Math.sin(frame * 0.12 + en.phase) * 0.2;
+      ctx.save();
+      ctx.globalAlpha = elitePulse;
+      ctx.strokeStyle = '#ffd95a';
+      ctx.lineWidth = 1.8;
+      ctx.shadowBlur = 13;
+      ctx.shadowColor = '#ffd95a';
+      ctx.beginPath();
+      ctx.ellipse(en.w/2, en.h/2, en.w*0.62, en.h*0.64, 0, 0, Math.PI*2);
+      ctx.stroke();
+      ctx.restore();
+    }
 
     if (en.type === 'boss' && en.dying) {
       // death sequence: rapid white/color flicker + shrink
@@ -6382,7 +6528,49 @@
 
     if (en.type === 'boss') {
       const pat = en.archetype ? en.archetype.pattern : 'fan';
-      if (pat === 'orban') {
+      const model = en.archetype ? (en.archetype.model || pat) : 'destroyer';
+      if (model === 'fortress') {
+        ctx.beginPath();
+        ctx.moveTo(en.w*0.12, en.h*0.18);
+        ctx.lineTo(en.w*0.34, 0);
+        ctx.lineTo(en.w*0.66, 0);
+        ctx.lineTo(en.w*0.88, en.h*0.18);
+        ctx.lineTo(en.w, en.h*0.72);
+        ctx.lineTo(en.w*0.78, en.h);
+        ctx.lineTo(en.w*0.22, en.h);
+        ctx.lineTo(0, en.h*0.72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = 'rgba(15,5,0,0.58)';
+        ctx.fillRect(en.w*0.16, en.h*0.35, en.w*0.68, en.h*0.32);
+        ctx.fillStyle = '#ffd17d';
+        [0.18,0.36,0.64,0.82].forEach(px => { ctx.beginPath(); ctx.arc(en.w*px,en.h*0.76,5,0,Math.PI*2); ctx.fill(); });
+      } else if (model === 'seraph') {
+        ctx.beginPath();
+        ctx.moveTo(en.w*0.5, 0);
+        ctx.lineTo(en.w*0.66, en.h*0.33);
+        ctx.lineTo(en.w, en.h*0.18);
+        ctx.lineTo(en.w*0.78, en.h*0.58);
+        ctx.lineTo(en.w*0.92, en.h);
+        ctx.lineTo(en.w*0.58, en.h*0.72);
+        ctx.lineTo(en.w*0.5, en.h);
+        ctx.lineTo(en.w*0.42, en.h*0.72);
+        ctx.lineTo(en.w*0.08, en.h);
+        ctx.lineTo(en.w*0.22, en.h*0.58);
+        ctx.lineTo(0, en.h*0.18);
+        ctx.lineTo(en.w*0.34, en.h*0.33);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.strokeStyle = 'rgba(190,225,255,0.72)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(en.w/2, en.h*0.45, en.w*0.16, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.fillStyle = '#d9f0ff';
+        ctx.beginPath(); ctx.arc(en.w/2,en.h*0.45,6,0,Math.PI*2); ctx.fill();
+      } else if (pat === 'orban') {
         // Orbán Viktor - stilizált sci-fi boss, nem fotórealisztikus ábrázolás.
         ctx.beginPath();
         ctx.moveTo(en.w*0.08, en.h*0.25);
@@ -6549,22 +6737,117 @@
       ctx.arc(en.w*0.2, en.h*0.55, 4, 0, Math.PI*2);
       ctx.arc(en.w*0.8, en.h*0.55, 4, 0, Math.PI*2);
       ctx.fill();
-    } else if (en.type === 'saucer') {
+    } else if (en.type === 'specter') {
+      // Fázisszellem: áttetsző, kétágú vadásztest központi maggal.
+      const pulse = 0.55 + Math.sin(en.phase * 3.2) * 0.2;
+      ctx.globalAlpha = pulse;
       ctx.beginPath();
-      ctx.ellipse(en.w/2, en.h*0.5, en.w/2, en.h*0.35, 0, 0, Math.PI*2);
+      ctx.moveTo(en.w*0.5, en.h);
+      ctx.lineTo(en.w*0.03, en.h*0.52);
+      ctx.lineTo(en.w*0.28, en.h*0.1);
+      ctx.lineTo(en.w*0.5, en.h*0.3);
+      ctx.lineTo(en.w*0.72, en.h*0.1);
+      ctx.lineTo(en.w*0.97, en.h*0.52);
+      ctx.closePath();
       ctx.fill();
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#e7e1ff';
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#8f7cff';
       ctx.beginPath();
-      ctx.ellipse(en.w/2, en.h*0.35, en.w*0.28, en.h*0.28, 0, 0, Math.PI*2);
-      ctx.fillStyle = 'rgba(255,255,255,0.7)';
-      ctx.fill();
-    } else if (en.type === 'bomber') {
-      ctx.beginPath();
-      ctx.ellipse(en.w/2, en.h*0.45, en.w*0.5, en.h*0.5, 0, 0, Math.PI*2);
+      ctx.arc(en.w*0.5, en.h*0.45, 5, 0, Math.PI*2);
       ctx.fill();
       ctx.shadowBlur = 0;
-      ctx.fillStyle = 'rgba(0,0,0,0.35)';
+    } else if (en.type === 'guardian') {
+      // Pajzsőr: nehéz páncél és külön energiapajzs.
+      ctx.beginPath();
+      ctx.moveTo(en.w*0.5, 0);
+      ctx.lineTo(en.w*0.88, en.h*0.22);
+      ctx.lineTo(en.w, en.h*0.7);
+      ctx.lineTo(en.w*0.72, en.h);
+      ctx.lineTo(en.w*0.28, en.h);
+      ctx.lineTo(0, en.h*0.7);
+      ctx.lineTo(en.w*0.12, en.h*0.22);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(0,20,35,0.5)';
+      ctx.fillRect(en.w*0.25, en.h*0.37, en.w*0.5, en.h*0.30);
+      if ((en.shield || 0) > 0) {
+        ctx.strokeStyle = 'rgba(95,235,255,0.92)';
+        ctx.lineWidth = 2.2;
+        ctx.shadowBlur = 16;
+        ctx.shadowColor = '#55eaff';
+        ctx.beginPath();
+        ctx.ellipse(en.w/2, en.h/2, en.w*0.58, en.h*0.62, 0, 0, Math.PI*2);
+        ctx.stroke();
+        ctx.shadowBlur = 0;
+      }
+    } else if (en.type === 'carrier') {
+      // Hordozó: nagy, többfedélzetes hajó két drónhangárral.
+      ctx.beginPath();
+      ctx.moveTo(en.w*0.5, 0);
+      ctx.lineTo(en.w*0.84, en.h*0.18);
+      ctx.lineTo(en.w, en.h*0.58);
+      ctx.lineTo(en.w*0.78, en.h);
+      ctx.lineTo(en.w*0.22, en.h);
+      ctx.lineTo(0, en.h*0.58);
+      ctx.lineTo(en.w*0.16, en.h*0.18);
+      ctx.closePath();
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(20,8,0,0.48)';
+      ctx.fillRect(en.w*0.13, en.h*0.46, en.w*0.24, en.h*0.22);
+      ctx.fillRect(en.w*0.63, en.h*0.46, en.w*0.24, en.h*0.22);
+      ctx.fillStyle = '#ffd08a';
+      ctx.beginPath();
+      ctx.arc(en.w*0.5, en.h*0.38, 5, 0, Math.PI*2);
+      ctx.fill();
+    } else if (en.type === 'drone') {
+      ctx.translate(en.w/2, en.h/2);
+      ctx.rotate(en.phase * 2.4);
+      ctx.beginPath();
+      ctx.moveTo(0, -en.h*0.5);
+      ctx.lineTo(en.w*0.5, 0);
+      ctx.lineTo(0, en.h*0.5);
+      ctx.lineTo(-en.w*0.5, 0);
+      ctx.closePath();
+      ctx.fill();
+      ctx.fillStyle = '#fff3a6';
+      ctx.beginPath();
+      ctx.arc(0, 0, 3, 0, Math.PI*2);
+      ctx.fill();
+      ctx.translate(-en.w/2, -en.h/2);
+    } else if (en.type === 'saucer') {
+      ctx.beginPath();
+      ctx.ellipse(en.w/2, en.h*0.52, en.w/2, en.h*0.35, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.16)';
+      ctx.fillRect(en.w*0.16, en.h*0.48, en.w*0.68, en.h*0.11);
+      ctx.beginPath();
+      ctx.ellipse(en.w/2, en.h*0.34, en.w*0.28, en.h*0.28, 0, 0, Math.PI*2);
+      ctx.fillStyle = 'rgba(255,255,255,0.72)';
+      ctx.fill();
+      ctx.strokeStyle = 'rgba(82,40,0,0.35)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(en.w*0.18, en.h*0.52);
+      ctx.lineTo(en.w*0.82, en.h*0.52);
+      ctx.stroke();
+    } else if (en.type === 'bomber') {
+      ctx.beginPath();
+      ctx.ellipse(en.w/2, en.h*0.46, en.w*0.5, en.h*0.5, 0, 0, Math.PI*2);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.fillRect(en.w*0.22, en.h*0.38, en.w*0.56, en.h*0.18);
       ctx.beginPath();
       ctx.arc(en.w*0.5, en.h*0.5, 5, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = 'rgba(255,220,155,0.75)';
+      ctx.beginPath();
+      ctx.arc(en.w*0.3, en.h*0.5, 3, 0, Math.PI*2);
+      ctx.arc(en.w*0.7, en.h*0.5, 3, 0, Math.PI*2);
       ctx.fill();
     } else if (en.type === 'spinner') {
       ctx.translate(en.w/2, en.h/2);
@@ -6581,21 +6864,37 @@
     } else {
       ctx.beginPath();
       ctx.moveTo(en.w/2, en.h);
-      ctx.lineTo(0, 0);
-      ctx.lineTo(en.w, 0);
+      ctx.lineTo(en.w*0.08, en.h*0.18);
+      ctx.lineTo(en.w*0.32, en.h*0.25);
+      ctx.lineTo(en.w*0.5, 0);
+      ctx.lineTo(en.w*0.68, en.h*0.25);
+      ctx.lineTo(en.w*0.92, en.h*0.18);
       ctx.closePath();
       ctx.fill();
-      // rivet texture dots
       ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255,255,255,0.2)';
+      ctx.beginPath();
+      ctx.moveTo(en.w*0.5, en.h*0.12);
+      ctx.lineTo(en.w*0.62, en.h*0.52);
+      ctx.lineTo(en.w*0.5, en.h*0.46);
+      ctx.lineTo(en.w*0.38, en.h*0.52);
+      ctx.closePath();
+      ctx.fill();
       ctx.fillStyle = 'rgba(0,0,0,0.35)';
       ctx.beginPath();
-      ctx.arc(en.w*0.3, en.h*0.5, 1.5, 0, Math.PI*2);
-      ctx.arc(en.w*0.7, en.h*0.5, 1.5, 0, Math.PI*2);
+      ctx.arc(en.w*0.3, en.h*0.55, 1.5, 0, Math.PI*2);
+      ctx.arc(en.w*0.7, en.h*0.55, 1.5, 0, Math.PI*2);
       ctx.fill();
     }
 
     if (en.maxHp > 1 && en.type !== 'boss') {
       ctx.shadowBlur = 0;
+      if (en.elite) {
+        ctx.fillStyle = '#ffd95a';
+        ctx.font = 'bold 8px monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('ELITE', en.w/2, -11);
+      }
       ctx.fillStyle = '#000';
       ctx.fillRect(0, -8, en.w, 4);
       ctx.fillStyle = '#0f0';
@@ -6665,7 +6964,7 @@
     }
 
     for (const b of enemyBullets) {
-      const bulletColor = b.color || (b.kind === 'sniper' ? '#ff55dd' : (b.kind === 'hunter' ? '#aaff55' : (b.kind === 'dart' ? '#55ddff' : '#ff5555')));
+      const bulletColor = b.color || (b.kind === 'sniper' ? '#ff55dd' : (b.kind === 'hunter' ? '#aaff55' : (b.kind === 'dart' ? '#55ddff' : (b.kind === 'specter' ? '#9f8cff' : (b.kind === 'guardian' ? '#55eaff' : (b.kind === 'carrier' ? '#ffb347' : (b.kind === 'drone' ? '#ffec7a' : '#ff5555')))))));
       ctx.save();
       ctx.fillStyle = bulletColor;
       ctx.shadowColor = bulletColor;
