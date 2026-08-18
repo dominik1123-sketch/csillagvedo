@@ -1719,7 +1719,7 @@
 
 
 
-<button id="pauseBtn" aria-label="Játék szüneteltetése" title="Szünet (ESC / P)">Ⅱ</button>
+<button id="pauseBtn" aria-label="Játék szüneteltetése" title="Szünet (ESC)">Ⅱ</button>
 
 <div id="mobileControls" aria-label="Mobil játékvezérlők" aria-hidden="true">
   <div class="mobileMovePad" aria-label="Mozgás">
@@ -1742,7 +1742,7 @@
     </div>
 
     <div class="pauseActions">
-      <button id="pauseResumeBtn"><span>▶ FOLYTATÁS</span><small>ESC / P</small></button>
+      <button id="pauseResumeBtn"><span>▶ FOLYTATÁS</span><small>ESC</small></button>
       <button id="pauseRestartBtn"><span>↻ BEVETÉS ÚJRAINDÍTÁSA</span><small>AKTUÁLIS SZEKTORRÓL</small></button>
       <button id="pauseSettingsBtn"><span>⚙ BEÁLLÍTÁSOK</span><small>HANG • GRAFIKA • 3D</small></button>
       <button id="pauseMenuBtn"><span>⌂ VISSZA A FŐMENÜBE</span><small>MENET MEGSZAKÍTÁSA</small></button>
@@ -1896,7 +1896,7 @@
 <div id="devConsole">
   <div class="devConsoleTop">
     <strong>COMMAND BLOCK</strong>
-    <small>LOCAL DEVELOPER CHANNEL // G×3</small>
+    <small>LOCAL DEVELOPER CHANNEL // P + ACCESS CODE</small>
   </div>
   <div class="devConsoleBody">
     <div id="devConsoleLabel">Parancscsatorna aktív. Írj be egy engedélyezett parancsot.</div>
@@ -3924,36 +3924,43 @@
   canvas.addEventListener('mousedown', () => { keys[' '] = true; });
   canvas.addEventListener('mouseup', () => { keys[' '] = false; });
 
-  // ---------- Secret dev console (4 rapid clicks/taps after start) ----------
+  // ---------- Protected developer console: desktop only, P + access code ----------
   let devConsoleOpen = false;
   const devConsole = document.getElementById('devConsole');
   const devInput = document.getElementById('devInput');
   const modMenu = document.getElementById('modMenu');
-  let secretClickTimestamps = [];
+  const DEV_ACCESS_CODE = 'SH234';
+
+  function isMobileDevDevice() {
+    return ('ontouchstart' in window) ||
+           (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
+           (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  }
 
   function openDevConsole() {
+    // A mod/command rendszer mobilon teljesen le van tiltva.
+    if (isMobileDevDevice()) return false;
     devConsoleOpen = true;
     devConsole.style.display = 'block';
     devInput.value = '';
     devInput.focus();
+    return true;
   }
   function closeDevConsole() {
     devConsoleOpen = false;
     devConsole.style.display = 'none';
   }
 
-  window.addEventListener('pointerdown', e => {
-    if (state !== 'playing' && state !== 'gameover' && state !== 'cheat') return;
-    if (devConsoleOpen) return;
-    if (e.target && e.target.closest && e.target.closest('#modMenu, #mobileControls, #pauseBtn, #pauseOverlay, #settingsOverlay, #shopOverlay')) return;
-    const t = Date.now();
-    secretClickTimestamps.push(t);
-    secretClickTimestamps = secretClickTimestamps.filter(ts => t - ts < 1200);
-    if (secretClickTimestamps.length >= 4) {
-      secretClickTimestamps = [];
+  function requestDevConsoleAccess() {
+    if (isMobileDevDevice() || state !== 'playing' || devConsoleOpen) return;
+    const enteredCode = window.prompt('MOD COMMAND ACCESS\nAdd meg a hozzáférési kódot:');
+    if (enteredCode === null) return;
+    if (enteredCode.trim() === DEV_ACCESS_CODE) {
       openDevConsole();
+    } else {
+      window.alert('HIBÁS MOD KÓD');
     }
-  });
+  }
 
   let instantKill = false;
   function setInstantKill(on) {
@@ -3969,7 +3976,7 @@
     if (e.key === 'Enter') {
       const cmd = devInput.value.trim().toLowerCase();
       if (cmd === 'menu on') {
-        modMenu.style.display = 'block';
+        if (!isMobileDevDevice()) modMenu.style.display = 'block';
       } else if (cmd === 'menu off') {
         modMenu.style.display = 'none';
       } else if (cmd === 'instakill on') {
@@ -4030,6 +4037,11 @@
   const isMobile = ('ontouchstart' in window) ||
                     (navigator.maxTouchPoints && navigator.maxTouchPoints > 0) ||
                     (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+  if (isMobile) {
+    devConsole.style.display = 'none';
+    modMenu.style.display = 'none';
+  }
 
   const touchState = { active: false, x: 0, y: 0 };
   let mobileHintTimer = null;
@@ -4280,19 +4292,32 @@
     toast._hideTimer = setTimeout(() => { toast.style.display = 'none'; }, 2600);
   }
 
-  // Secret command block: 3 rapid G/g presses while actively playing.
-  let gPressTimestamps = [];
-  window.addEventListener('keydown', e => {
-    if (state !== 'playing' || devConsoleOpen) return;
-    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
-    if (e.key.toLowerCase() !== 'g') return;
+  // Protected command block: press lowercase p three times quickly on desktop.
+  // After the third press the access-code prompt appears.
+  // G is intentionally ignored and there is no touch/click shortcut.
+  let devPPressCount = 0;
+  let devPLastPressAt = 0;
+  const DEV_P_TRIPLE_WINDOW_MS = 1200;
 
-    const t = Date.now();
-    gPressTimestamps.push(t);
-    gPressTimestamps = gPressTimestamps.filter(ts => t - ts < 1200);
-    if (gPressTimestamps.length >= 3) {
-      gPressTimestamps = [];
-      openDevConsole();
+  window.addEventListener('keydown', e => {
+    if (state !== 'playing' || devConsoleOpen || isMobileDevDevice()) {
+      devPPressCount = 0;
+      devPLastPressAt = 0;
+      return;
+    }
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+    if (e.repeat || e.key !== 'p') return;
+
+    e.preventDefault();
+    const now = performance.now();
+    if (now - devPLastPressAt > DEV_P_TRIPLE_WINDOW_MS) devPPressCount = 0;
+    devPLastPressAt = now;
+    devPPressCount += 1;
+
+    if (devPPressCount >= 3) {
+      devPPressCount = 0;
+      devPLastPressAt = 0;
+      requestDevConsoleAccess();
     }
   });
 
@@ -4375,7 +4400,7 @@
   window.addEventListener('keydown', e => {
     if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
     const key = e.key.toLowerCase();
-    if (key !== 'escape' && key !== 'p') return;
+    if (key !== 'escape') return;
     if (shopOverlay.style.display === 'flex' || profileOverlay.style.display === 'flex' || settingsOverlay.classList.contains('open') || devConsoleOpen) return;
     if (state === 'playing') {
       e.preventDefault();
