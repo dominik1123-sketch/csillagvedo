@@ -3796,8 +3796,9 @@
 
   function bossCombatPhase(en) {
     const ratio = en.maxHp > 0 ? en.hp / en.maxHp : 0;
-    if (ratio <= 0.30) return 3;
-    if (ratio <= 0.65) return 2;
+    // Könnyített boss balansz: a veszélyesebb fázisok később indulnak.
+    if (ratio <= 0.20) return 3;
+    if (ratio <= 0.55) return 2;
     return 1;
   }
 
@@ -3809,10 +3810,10 @@
   }
 
   function spawnBoss() {
-    // Boss HP skálázása úgy, hogy a 20/30. hullám se legyen "bullet sponge".
-    // 20. hullám: 260 HP, 30. hullám: 310 HP, később fokozatosan nő.
+    // Könnyített boss HP: rövidebb harc, de a későbbi bossok továbbra is erősödnek.
+    // 10/20/30/40. hullám: 165 / 200 / 235 / 270 HP.
     const isOrbánWave = wave === 50;
-    const bossHp = isOrbánWave ? 480 : (160 + currentSector * 50);
+    const bossHp = isOrbánWave ? 330 : (130 + currentSector * 35);
     const archetype = isOrbánWave ? ORBAN_BOSS_ARCHETYPE : bossArchetypeFor(currentSector);
     enemies.push({
       x: canvas.width/2 - 65,
@@ -3824,9 +3825,9 @@
       type: 'boss',
       archetype,
       phase: Math.random() * Math.PI * 2,
-      fireCooldown: 60,
-      attackTimer: 90,
-      specialTimer: 150,
+      fireCooldown: 75,
+      attackTimer: 110,
+      specialTimer: 190,
       combatPhase: 1,
       phaseFlashTimer: 0,
       entryFrames: 70,   // dramatic descent from off-screen into position
@@ -4750,8 +4751,9 @@
         if (nextBossPhase !== en.combatPhase) {
           en.combatPhase = nextBossPhase;
           en.phaseFlashTimer = 75;
-          en.attackTimer = 24;
-          en.specialTimer = 60;
+          // Fázisváltás után kap a játékos egy rövid lélegzetvételnyi időt.
+          en.attackTimer = 50;
+          en.specialTimer = 100;
           enemyBullets = []; // tiszta átmenet: az új fázis nem keveredik a régi mintával
           spawnParticles(en.x + en.w/2, en.y + en.h/2, en.archetype.deathColor, 32);
           playExplosion(false);
@@ -4760,14 +4762,15 @@
         if (en.specialTimer > 0) en.specialTimer--;
 
         // A magasabb fázisokban gyorsabb a boss oldalirányú mozgása.
-        const phaseSpeed = en.combatPhase === 3 ? 1.12 : (en.combatPhase === 2 ? 0.84 : 0.6);
+        const phaseSpeed = en.combatPhase === 3 ? 0.85 : (en.combatPhase === 2 ? 0.68 : 0.52);
         const sweepWidth = Math.max(40, canvas.width/2 - en.w/2 - 20);
         en.x = en.baseX + Math.sin(en.phase * phaseSpeed) * sweepWidth;
         en.attackTimer--;
         if (en.attackTimer <= 0) {
-          const baseInterval = Math.max(27, 46 - currentSector * 2);
-          const phaseReduction = en.combatPhase === 3 ? 9 : (en.combatPhase === 2 ? 5 : 0);
-          en.attackTimer = Math.max(18, baseInterval - phaseReduction);
+          // Ritkább boss támadások: több idő marad a minták közötti kitérésre.
+          const baseInterval = Math.max(42, 62 - currentSector * 2);
+          const phaseReduction = en.combatPhase === 3 ? 7 : (en.combatPhase === 2 ? 4 : 0);
+          en.attackTimer = Math.max(35, baseInterval - phaseReduction);
 
           const cx = en.x + en.w/2;
           const cy = en.y + en.h;
@@ -4791,8 +4794,8 @@
           if (pat === 'orban') {
             // 50. HULLÁM: különleges, nem grafikus sci-fi boss támadás.
             const colors = ['#ff4444', '#f6f6f6', '#55cc66'];
-            const burst = phase === 3 ? 9 : (phase === 2 ? 7 : 5);
-            const speed = 5.2 + phase * 0.7;
+            const burst = phase === 3 ? 5 : (phase === 2 ? 4 : 3);
+            const speed = 4.4 + phase * 0.55;
             for (let i = -burst; i <= burst; i++) {
               const a = Math.PI/2 + i * 0.075;
               enemyBullets.push({
@@ -4803,47 +4806,47 @@
               });
             }
             if (en.specialTimer <= 0) {
-              const ringCount = phase === 3 ? 20 : (phase === 2 ? 16 : 12);
+              const ringCount = phase === 3 ? 12 : (phase === 2 ? 10 : 8);
               for (let i=0; i<ringCount; i++) {
                 const a = (Math.PI*2/ringCount) * i + en.phase;
                 enemyBullets.push({
                   x: cx-3, y: cy, w: 6, h: 11,
-                  vx: Math.cos(a) * (3.0 + phase*0.35),
-                  vy: Math.sin(a) * (3.0 + phase*0.35) + 2.8,
+                  vx: Math.cos(a) * (2.5 + phase*0.28),
+                  vy: Math.sin(a) * (2.5 + phase*0.28) + 2.35,
                   color: colors[i % colors.length], kind: 'bossSpiral'
                 });
               }
-              en.specialTimer = phase === 3 ? 78 : (phase === 2 ? 105 : 135);
+              en.specialTimer = phase === 3 ? 120 : (phase === 2 ? 145 : 175);
             }
           } else if (pat === 'spiral') {
             // ÖRVÉNYLŐ: egyre sűrűbb forgó spirál, magasabb fázisban ellenforgó gyűrűkkel.
-            const arms = phase === 3 ? 12 : (phase === 2 ? 10 : 8);
-            const spiralSpeed = Math.min(6.2, 4.4 + currentSector * 0.18 + phase * 0.28);
+            const arms = phase === 3 ? 8 : (phase === 2 ? 7 : 6);
+            const spiralSpeed = Math.min(5.2, 3.7 + currentSector * 0.14 + phase * 0.22);
             for (let i=0; i<arms; i++) {
               const a = en.phase * (phase === 3 ? 5.2 : 3.6) + (Math.PI*2/arms) * i;
               enemyBullets.push({
                 x: cx-3, y: cy, w: 6, h: 12,
-                vy: Math.sin(a) * spiralSpeed + 4.2,
+                vy: Math.sin(a) * spiralSpeed + 3.6,
                 vx: Math.cos(a) * spiralSpeed,
                 color: '#cc66ff', kind: 'bossSpiral'
               });
             }
             if (phase >= 2 && en.specialTimer <= 0) {
-              const ringCount = phase === 3 ? 18 : 14;
+              const ringCount = phase === 3 ? 12 : 10;
               for (let i=0; i<ringCount; i++) {
                 const a = (Math.PI*2/ringCount) * i - en.phase * 2.2;
                 enemyBullets.push({
                   x: cx-3, y: cy, w: 6, h: 10,
-                  vx: Math.cos(a) * 3.3,
-                  vy: Math.sin(a) * 3.3 + 3.1,
+                  vx: Math.cos(a) * 2.7,
+                  vy: Math.sin(a) * 2.7 + 2.7,
                   color: '#ff99ff', kind: 'bossSpiral'
                 });
               }
-              en.specialTimer = phase === 3 ? 95 : 130;
+              en.specialTimer = phase === 3 ? 135 : 165;
             }
           } else if (pat === 'wall') {
             // KRISTÁLY TITÁN: lövedékfal biztonságos réssel; később két rés és keresztirányú kristályszilánkok.
-            const slots = phase === 3 ? 14 : 12;
+            const slots = phase === 3 ? 12 : 10;
             const playerSlot = Math.max(1, Math.min(slots-2, Math.floor((player.x + player.w/2) / canvas.width * slots)));
             const secondGap = phase >= 2 ? (playerSlot + Math.floor(slots/2)) % slots : -99;
             for (let i=0; i<slots; i++) {
@@ -4851,42 +4854,42 @@
               if (gap) continue;
               enemyBullets.push({
                 x: (canvas.width/slots)*i + 7, y: cy-28, w: 9, h: 16,
-                vy: Math.min(6.7, 3.8 + wave*0.045 + phase*0.35), vx: 0,
+                vy: Math.min(5.6, 3.3 + wave*0.032 + phase*0.25), vx: 0,
                 color: '#55ffdd', kind: 'bossCrystal'
               });
             }
             if (phase >= 2 && en.specialTimer <= 0) {
-              const shardCount = phase === 3 ? 9 : 6;
+              const shardCount = phase === 3 ? 5 : 4;
               for (let i=0; i<shardCount; i++) {
                 const offset = i - (shardCount-1)/2;
                 enemyBullets.push({
                   x: cx-4, y: cy, w: 8, h: 13,
-                  vx: offset * 1.15,
-                  vy: 5.2 + Math.abs(offset)*0.18,
+                  vx: offset * 1.0,
+                  vy: 4.5 + Math.abs(offset)*0.14,
                   color: '#aaffee', kind: 'bossCrystal'
                 });
               }
-              en.specialTimer = phase === 3 ? 80 : 115;
+              en.specialTimer = phase === 3 ? 125 : 155;
             }
           } else {
             // PUSZTÍTÓ: széles sortűz; a 2-3. fázisban dupla átfedő legyező és célzott sorozat.
-            const spreadCount = phase === 3 ? 6 : (phase === 2 ? 5 : 4);
-            const fanSpeed = Math.min(9.2, 6.5 + wave*0.065 + phase*0.25);
+            const spreadCount = phase === 3 ? 4 : (phase === 2 ? 4 : 3);
+            const fanSpeed = Math.min(7.2, 5.2 + wave*0.045 + phase*0.18);
             for (let i=-spreadCount; i<=spreadCount; i++) {
               enemyBullets.push({
                 x: cx-3, y: cy, w: 6, h: 12,
                 vy: fanSpeed,
-                vx: i * (phase === 3 ? 1.35 : 1.5),
+                vx: i * (phase === 3 ? 1.25 : 1.35),
                 color: '#ff445f', kind: 'bossFan'
               });
             }
-            if (phase >= 2) {
-              const offset = (frame % 2 === 0 ? 0.65 : -0.65);
-              for (let i=-3; i<=3; i++) {
+            if (phase === 3) {
+              const offset = (frame % 2 === 0 ? 0.5 : -0.5);
+              for (let i=-2; i<=2; i++) {
                 enemyBullets.push({
                   x: cx-3, y: cy+4, w: 6, h: 11,
-                  vy: fanSpeed * 0.88,
-                  vx: i * 1.7 + offset,
+                  vy: fanSpeed * 0.82,
+                  vx: i * 1.45 + offset,
                   color: '#ff9944', kind: 'bossFan'
                 });
               }
@@ -4894,11 +4897,11 @@
           }
 
           // Minden boss célzott lövéseket is használ; a végső fázisban hármas szórással.
-          const aimedSpeed = Math.min(9.2, 7.2 + currentSector * 0.25 + phase * 0.25);
+          const aimedSpeed = Math.min(7.2, 5.6 + currentSector * 0.18 + phase * 0.18);
           addAimedShot(aimedSpeed, 0, en.archetype.deathColor, 'bossAim');
           if (phase === 3) {
-            addAimedShot(aimedSpeed * 0.96, -0.13, en.archetype.deathColor, 'bossAim');
-            addAimedShot(aimedSpeed * 0.96, 0.13, en.archetype.deathColor, 'bossAim');
+            // A végső fázisban csak egy enyhe dupla szórás marad.
+            addAimedShot(aimedSpeed * 0.92, 0.11, en.archetype.deathColor, 'bossAim');
           }
         }
         continue;
@@ -5077,8 +5080,9 @@
     }
     enemies = enemies.filter(en => en.hp > 0 || en.dying);
 
-    // edge spikes from wave 10+: no camping at the map borders
-    if (wave >= 10 && player.invuln <= 0) {
+    // Bossharc közben nincs pályaszéli büntetés, hogy maradjon hely a kitérésre.
+    const bossFightActive = enemies.some(en => en.type === 'boss' && !en.dying);
+    if (wave >= 10 && !bossFightActive && player.invuln <= 0) {
       if (player.x <= SPIKE_ZONE || player.x + player.w >= canvas.width - SPIKE_ZONE) {
         hitPlayer();
       }
