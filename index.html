@@ -1966,7 +1966,7 @@
       </p>
 
       <div id="menuShipSelector" aria-label="Hajóválasztó">
-        <div id="menuShipLabel">🚀 AKTÍV VADÁSZGÉP</div>
+        <div id="menuShipLabel">🎮 AKTÍV KARAKTER</div>
         <div id="menuShipCarousel">
           <button id="shipPrevBtn" class="shipArrow" aria-label="Előző hajó">◀</button>
           <div id="menuShipCard">
@@ -1974,7 +1974,7 @@
             <div id="menuShipTitle">Őrszem</div>
             <div id="menuShipWeapon">🔫 Pulzuslézer</div>
             <div id="menuShipStats"></div>
-            <div id="menuShipDots"><span>●</span><span>●</span><span>●</span></div>
+            <div id="menuShipDots"><span>●</span><span>●</span><span>●</span><span>●</span></div>
           </div>
           <button id="shipNextBtn" class="shipArrow" aria-label="Következő hajó">▶</button>
         </div>
@@ -2296,6 +2296,17 @@
       return;
     }
 
+    if (weapon === 'marksman') {
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1120, t);
+      osc.frequency.exponentialRampToValueAtTime(260, t + 0.11);
+      gain.gain.setValueAtTime(0.19, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.12);
+      osc.connect(gain); gain.connect(sfxGain);
+      osc.start(t); osc.stop(t + 0.13);
+      return;
+    }
+
     osc.type = 'square';
     osc.frequency.setValueAtTime(880, t);
     osc.frequency.exponentialRampToValueAtTime(220, t + 0.09);
@@ -2497,6 +2508,11 @@
       name: 'Titán', speed: 6, fireRate: 30, w: 54, h: 50,
       symbol: '⬢', color: '#ff8844', weapon: 'plasma', weaponName: 'Plazmaágyú',
       stats: 'Sebesség: lassabb • Lassabb, nagyobb és erősebb lövések • Hitbox: nagyobb'
+    },
+    magyar: {
+      name: 'Magyar Péter', speed: 7.6, fireRate: 18, w: 42, h: 50,
+      symbol: '🎯', color: '#55ff99', weapon: 'marksman', weaponName: 'Precíziós lézer',
+      stats: 'Lövész • Gyors mozgás • Nagy sebzésű, pontos lövések • Hitbox: kisebb'
     }
   };
   const SHOP_MAX_LEVELS = { lives: 2, fire: 2, shield: 3 };
@@ -3641,7 +3657,7 @@
     player.fireRate = cfg.fireRate;
   }
 
-  const SHIP_ORDER = ['sentinel', 'lightning', 'titan'];
+  const SHIP_ORDER = ['sentinel', 'lightning', 'titan', 'magyar'];
 
   function updateShipUI() {
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
@@ -3770,6 +3786,13 @@
     { name: 'Örvénylő',       colors: ['#aa33ff', '#220055'], deathColor: '#cc66ff', pattern: 'spiral' },
     { name: 'Kristály Titán', colors: ['#33ffcc', '#004433'], deathColor: '#66ffdd', pattern: 'wall' }
   ];
+  // 50. hullám külön, stilizált sci-fi boss karaktere.
+  const ORBAN_BOSS_ARCHETYPE = {
+    name: 'Orbán Viktor',
+    colors: ['#ff5a5a', '#4d0810'],
+    deathColor: '#ffcc55',
+    pattern: 'orban'
+  };
 
   function bossCombatPhase(en) {
     const ratio = en.maxHp > 0 ? en.hp / en.maxHp : 0;
@@ -3788,8 +3811,9 @@
   function spawnBoss() {
     // Boss HP skálázása úgy, hogy a 20/30. hullám se legyen "bullet sponge".
     // 20. hullám: 260 HP, 30. hullám: 310 HP, később fokozatosan nő.
-    const bossHp = 160 + currentSector * 50;
-    const archetype = bossArchetypeFor(currentSector);
+    const isOrbánWave = wave === 50;
+    const bossHp = isOrbánWave ? 480 : (160 + currentSector * 50);
+    const archetype = isOrbánWave ? ORBAN_BOSS_ARCHETYPE : bossArchetypeFor(currentSector);
     enemies.push({
       x: canvas.width/2 - 65,
       y: -140,
@@ -4564,6 +4588,22 @@
       return;
     }
 
+    if (weapon === 'marksman') {
+      // Magyar Péter lövész: gyors, koncentrált precíziós sorozat.
+      const shot = { w: 5, h: 18, vy: -15, damage: 2, color: '#66ffaa', kind: 'marksman' };
+      if (level === 1) {
+        pushPlayerBullet(cx - 2.5, player.y - 4, shot);
+      } else if (level === 2) {
+        pushPlayerBullet(cx - 2.5, player.y - 6, shot);
+        pushPlayerBullet(cx - 10, player.y + 4, { ...shot, w: 4, h: 16, damage: 1, vx: -0.45 });
+      } else {
+        pushPlayerBullet(cx - 2.5, player.y - 8, { ...shot, damage: 3 });
+        pushPlayerBullet(cx - 12, player.y + 3, { ...shot, w: 4, h: 16, damage: 1, vx: -0.6 });
+        pushPlayerBullet(cx + 8, player.y + 3, { ...shot, w: 4, h: 16, damage: 1, vx: 0.6 });
+      }
+      return;
+    }
+
     // Őrszem: klasszikus, pontos pulzuslézer.
     const pulse = { w: 4, h: 15, vy: -12, damage: 1, color: '#7fffd4', kind: 'pulse' };
     if (level === 1) {
@@ -4723,7 +4763,34 @@
             });
           }
 
-          if (pat === 'spiral') {
+          if (pat === 'orban') {
+            // 50. HULLÁM: különleges, nem grafikus sci-fi boss támadás.
+            const colors = ['#ff4444', '#f6f6f6', '#55cc66'];
+            const burst = phase === 3 ? 9 : (phase === 2 ? 7 : 5);
+            const speed = 5.2 + phase * 0.7;
+            for (let i = -burst; i <= burst; i++) {
+              const a = Math.PI/2 + i * 0.075;
+              enemyBullets.push({
+                x: cx-4, y: cy, w: 8, h: 14,
+                vx: Math.cos(a) * speed,
+                vy: Math.sin(a) * speed,
+                color: colors[(i + burst) % colors.length], kind: 'bossAim'
+              });
+            }
+            if (en.specialTimer <= 0) {
+              const ringCount = phase === 3 ? 20 : (phase === 2 ? 16 : 12);
+              for (let i=0; i<ringCount; i++) {
+                const a = (Math.PI*2/ringCount) * i + en.phase;
+                enemyBullets.push({
+                  x: cx-3, y: cy, w: 6, h: 11,
+                  vx: Math.cos(a) * (3.0 + phase*0.35),
+                  vy: Math.sin(a) * (3.0 + phase*0.35) + 2.8,
+                  color: colors[i % colors.length], kind: 'bossSpiral'
+                });
+              }
+              en.specialTimer = phase === 3 ? 78 : (phase === 2 ? 105 : 135);
+            }
+          } else if (pat === 'spiral') {
             // ÖRVÉNYLŐ: egyre sűrűbb forgó spirál, magasabb fázisban ellenforgó gyűrűkkel.
             const arms = phase === 3 ? 12 : (phase === 2 ? 10 : 8);
             const spiralSpeed = Math.min(6.2, 4.4 + currentSector * 0.18 + phase * 0.28);
@@ -5125,7 +5192,53 @@
     ctx.closePath();
     ctx.fill();
 
-    if (shipId === 'lightning') {
+    if (shipId === 'magyar') {
+      // Stilizált, kisméretű lövész karakter jetpackkel; nem fotórealisztikus portré.
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#55ff99';
+      // jetpack
+      ctx.fillStyle = '#1d3440';
+      ctx.fillRect(w*0.18, h*0.42, w*0.18, h*0.34);
+      ctx.fillRect(w*0.64, h*0.42, w*0.18, h*0.34);
+      // test
+      const suit = ctx.createLinearGradient(0, h*0.2, 0, h);
+      suit.addColorStop(0, '#e8fff0');
+      suit.addColorStop(0.45, '#39d67d');
+      suit.addColorStop(1, '#0c6a40');
+      ctx.fillStyle = suit;
+      ctx.fillRect(w*0.28, h*0.28, w*0.44, h*0.52);
+      // head + simple face
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = '#f0c7a5';
+      ctx.beginPath();
+      ctx.arc(w*0.5, h*0.2, w*0.14, 0, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#2b1b16';
+      ctx.beginPath();
+      ctx.arc(w*0.5, h*0.16, w*0.14, Math.PI, Math.PI*2);
+      ctx.fill();
+      ctx.fillStyle = '#202020';
+      ctx.fillRect(w*0.455, h*0.19, 2, 2);
+      ctx.fillRect(w*0.54, h*0.19, 2, 2);
+      // rifle
+      ctx.strokeStyle = '#dfffee';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(w*0.34, h*0.48);
+      ctx.lineTo(w*0.82, h*0.22);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#184c38';
+      ctx.beginPath();
+      ctx.moveTo(w*0.57, h*0.36);
+      ctx.lineTo(w*0.70, h*0.50);
+      ctx.stroke();
+      // MP badge
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 9px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('MP', w*0.5, h*0.61);
+    } else if (shipId === 'lightning') {
       const grad = ctx.createLinearGradient(0, 0, 0, h);
       grad.addColorStop(0, '#fff7a8');
       grad.addColorStop(0.45, '#ffee33');
@@ -5201,15 +5314,17 @@
       ctx.stroke();
     }
 
-    const cockpitColor = shipId === 'lightning' ? '#fff4aa' : shipId === 'titan' ? '#ffbb99' : '#ffffff';
-    const cockpitEdge = shipId === 'lightning' ? '#ff9900' : shipId === 'titan' ? '#aa2255' : '#0088ff';
-    const cgrad = ctx.createRadialGradient(w/2, h*0.35, 1, w/2, h*0.35, 8);
-    cgrad.addColorStop(0, cockpitColor);
-    cgrad.addColorStop(1, cockpitEdge);
-    ctx.fillStyle = cgrad;
-    ctx.beginPath();
-    ctx.ellipse(w/2, h*0.38, shipId === 'titan' ? 7 : 5, shipId === 'titan' ? 8 : 7, 0, 0, Math.PI*2);
-    ctx.fill();
+    if (shipId !== 'magyar') {
+      const cockpitColor = shipId === 'lightning' ? '#fff4aa' : shipId === 'titan' ? '#ffbb99' : '#ffffff';
+      const cockpitEdge = shipId === 'lightning' ? '#ff9900' : shipId === 'titan' ? '#aa2255' : '#0088ff';
+      const cgrad = ctx.createRadialGradient(w/2, h*0.35, 1, w/2, h*0.35, 8);
+      cgrad.addColorStop(0, cockpitColor);
+      cgrad.addColorStop(1, cockpitEdge);
+      ctx.fillStyle = cgrad;
+      ctx.beginPath();
+      ctx.ellipse(w/2, h*0.38, shipId === 'titan' ? 7 : 5, shipId === 'titan' ? 8 : 7, 0, 0, Math.PI*2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }
@@ -5262,7 +5377,49 @@
 
     if (en.type === 'boss') {
       const pat = en.archetype ? en.archetype.pattern : 'fan';
-      if (pat === 'spiral') {
+      if (pat === 'orban') {
+        // Orbán Viktor - stilizált sci-fi boss, nem fotórealisztikus ábrázolás.
+        ctx.beginPath();
+        ctx.moveTo(en.w*0.08, en.h*0.25);
+        ctx.lineTo(en.w*0.32, en.h*0.08);
+        ctx.lineTo(en.w*0.68, en.h*0.08);
+        ctx.lineTo(en.w*0.92, en.h*0.25);
+        ctx.lineTo(en.w, en.h*0.72);
+        ctx.lineTo(en.w*0.72, en.h);
+        ctx.lineTo(en.w*0.28, en.h);
+        ctx.lineTo(0, en.h*0.72);
+        ctx.closePath();
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        // stylized face panel
+        ctx.fillStyle = '#e7b98e';
+        ctx.beginPath();
+        ctx.ellipse(en.w*0.5, en.h*0.43, en.w*0.21, en.h*0.25, 0, 0, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#2c2019';
+        ctx.beginPath();
+        ctx.arc(en.w*0.5, en.h*0.32, en.w*0.21, Math.PI, Math.PI*2);
+        ctx.fill();
+        ctx.fillStyle = '#1b1512';
+        ctx.fillRect(en.w*0.41, en.h*0.42, 4, 3);
+        ctx.fillRect(en.w*0.57, en.h*0.42, 4, 3);
+        ctx.strokeStyle = '#6b3f2b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(en.w*0.5, en.h*0.50, en.w*0.07, 0.15*Math.PI, 0.85*Math.PI);
+        ctx.stroke();
+        // three glowing cannon pods
+        const podColors = ['#ff3b3b', '#ffffff', '#48d26d'];
+        [0.18, 0.5, 0.82].forEach((px, i) => {
+          ctx.fillStyle = podColors[i];
+          ctx.shadowColor = podColors[i];
+          ctx.shadowBlur = 12;
+          ctx.beginPath();
+          ctx.arc(en.w*px, en.h*0.78, 7, 0, Math.PI*2);
+          ctx.fill();
+        });
+        ctx.shadowBlur = 0;
+      } else if (pat === 'spiral') {
         // rounded vortex disc, spins
         ctx.translate(en.w/2, en.h/2);
         ctx.rotate(en.phase * 1.2);
@@ -5466,7 +5623,11 @@
       ctx.fillStyle = b.color || '#7fffd4';
       ctx.shadowBlur = b.kind === 'plasma' ? 16 : 8;
       ctx.shadowColor = b.color || '#7fffd4';
-      if (b.kind === 'plasma') {
+      if (b.kind === 'marksman') {
+        ctx.fillRect(b.x, b.y, b.w, b.h);
+        ctx.globalAlpha = 0.38;
+        ctx.fillRect(b.x - 2, b.y + b.h, b.w + 4, 10);
+      } else if (b.kind === 'plasma') {
         ctx.beginPath();
         ctx.ellipse(b.x + b.w/2, b.y + b.h/2, b.w/2, b.h/2, 0, 0, Math.PI*2);
         ctx.fill();
@@ -5550,7 +5711,9 @@
       ctx.shadowBlur = 14;
       ctx.shadowColor = '#00ffff';
       ctx.font = 'bold 26px monospace';
-      const label = (wave % 10 === 0) ? ('⚠ BOSS HULLÁM - ' + currentSector + '. SZEKTOR ⚠') : (currentSector + '. SZEKTOR');
+      const label = wave === 50
+        ? '⚠ 50. HULLÁM – ORBÁN VIKTOR ⚠'
+        : ((wave % 10 === 0) ? ('⚠ BOSS HULLÁM - ' + currentSector + '. SZEKTOR ⚠') : (currentSector + '. SZEKTOR'));
       ctx.fillText(label, canvas.width/2, 90);
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
