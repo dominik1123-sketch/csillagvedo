@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#05050f">
-<title>Csillagvédő - Űrhajós Lövöldözős</title>
+<title>CSILLAGVÉDŐ - FUN verzió</title>
 <style>
   html, body {
     margin: 0;
@@ -201,7 +201,7 @@
   #muteBtn.isMuted { border-color: rgba(255,100,125,0.42); color: #ffc0ca; background: linear-gradient(110deg, rgba(65,12,25,0.52), rgba(28,8,18,0.72)); }
   #muteBtn.isMuted #muteStatusLabel { color: #ff8ba0; }
 
-  /* ================= PILÓTA KÖZPONT / RETENTION ================= */
+  /* ================= JUTALOM / RETENTION ================= */
   #missionsOverlay {
     display: none;
     position: fixed;
@@ -2008,9 +2008,51 @@
     }
   }
 
+
+  /* ================= FUN BUILD TRIKOLÓR MENÜ ================= */
+  #overlay {
+    background: linear-gradient(180deg, rgba(206,41,57,.22) 0 33.33%, rgba(245,245,245,.12) 33.33% 66.66%, rgba(71,112,80,.24) 66.66% 100%), rgba(0,0,0,.48);
+  }
+  #menuScene {
+    background: linear-gradient(180deg, rgba(206,41,57,.36) 0 33.33%, rgba(245,245,245,.16) 33.33% 66.66%, rgba(71,112,80,.38) 66.66% 100%) !important;
+    filter: saturate(1.08);
+  }
+  #menuHero, #leaderboardPanel {
+    border-color: rgba(255,255,255,.28) !important;
+    background: linear-gradient(145deg, rgba(48,8,13,.94), rgba(22,22,22,.96) 48%, rgba(8,43,18,.94)) !important;
+    box-shadow: 0 28px 90px rgba(0,0,0,.64), 0 0 0 1px rgba(255,255,255,.05) inset !important;
+  }
+  #overlay #menuHero h1 .titleText {
+    color:#fff !important;
+    background: linear-gradient(180deg,#ff5b69 0 31%,#ffffff 33% 64%,#65b978 67% 100%);
+    -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+    text-shadow:none !important; filter:drop-shadow(0 0 10px rgba(255,255,255,.28));
+  }
+  #overlay #menuHero h1 .titleBolt { color:#ffffff !important; text-shadow:0 0 12px rgba(255,255,255,.42) !important; }
+  #startBtn {
+    border-color:rgba(255,255,255,.5) !important;
+    background:linear-gradient(90deg,#a71927 0 31%,#eeeeee 32% 65%,#376c45 66% 100%) !important;
+    color:#111 !important; text-shadow:0 1px 0 rgba(255,255,255,.55);
+  }
+  #menuShipSelector { border-color:rgba(255,255,255,.22) !important; background:rgba(5,8,8,.58) !important; }
+  #menuUtilityBar button { border-color:rgba(255,255,255,.18) !important; }
+
+  /* ================= FUN BUILD OVERRIDES ================= */
+  #mode3dPrompt, #mode3dToast { display:none !important; }
+  #shipPrevBtn, #shipNextBtn { display:none !important; }
+  #menuShipCarousel { grid-template-columns: 1fr !important; }
+  #menuShipCard { width:min(360px,100%); margin:0 auto; }
+  #threeCanvas { display:none !important; }
+  #gameCanvas.mode3d-active { background:transparent; }
+
 </style>
 </head>
 <body>
+<!-- FUN zene: normál menet = loopolt magyar Himnusz-felvétel; boss = saját, eredeti magyar rockos WebAudio téma. -->
+<iframe id="funRomaMusicPlayer" width="1" height="1" style="position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none"
+  src="about:blank" title="Korábbi külső zenelejátszó" allow="autoplay; encrypted-media"></iframe>
+<audio id="funHungarianAnthem" preload="auto" loop
+  src="https://upload.wikimedia.org/wikipedia/commons/f/fc/Hungarian_national_anthem%2C_performed_by_the_United_States_Navy_Band_%28May_1997_arrangement%29.oga"></audio>
 
 <div id="ui">
   ❤️ <span id="lives">3</span> &nbsp; ⭐ <span id="score">0</span> &nbsp; 🪙 <span id="coins">0</span> &nbsp; 🌊 Hullám <span id="wave">1</span>
@@ -2044,7 +2086,7 @@
 
     <div class="pauseActions">
       <button id="pauseResumeBtn"><span>▶ FOLYTATÁS</span><small>ESC</small></button>
-      <button id="pauseRestartBtn"><span>↻ BEVETÉS ÚJRAINDÍTÁSA</span><small>AKTUÁLIS SZEKTORRÓL</small></button>
+      <button id="pauseRestartBtn"><span>↻ KAMPÁNY ÚJRAINDÍTÁSA</span><small>AKTUÁLIS KÖRZETRŐL</small></button>
       <button id="pauseSettingsBtn"><span>⚙ BEÁLLÍTÁSOK</span><small>HANG • GRAFIKA • 3D</small></button>
       <button id="pauseMenuBtn"><span>⌂ VISSZA A FŐMENÜBE</span><small>MENET MEGSZAKÍTÁSA</small></button>
     </div>
@@ -2094,7 +2136,7 @@
           <option value="2d">MINDIG 2D</option>
           <option value="3d">MINDIG 3D</option>
         </select>
-        <div class="settingDesc">Meghatározza, hogy a bevetés előtt megjelenjen-e a 3D kérdés.</div>
+        <div class="settingDesc">FUN build: a játéktér mindig 2D trikolór módban indul.</div>
       </div>
 
       <div class="settingCard wide">
@@ -2123,8 +2165,8 @@
     <div class="shopHeader">
       <div>
         <div class="shopKicker">ORBITAL QUARTERMASTER // UPGRADE BAY</div>
-        <h2 id="shopTitle">💰 FEJLESZTÉSI HANGÁR</h2>
-        <p>A megszerzett coinokat tartós fejlesztésekre költheted. A megvásárolt szintek a következő bevetéseken automatikusan életbe lépnek.</p>
+        <h2 id="shopTitle">🛒 PIAC</h2>
+        <p>A megszerzett coinokat a Piacon tartós fejlesztésekre költheted. A megvásárolt szintek a következő kampányokban automatikusan életbe lépnek.</p>
       </div>
       <button id="shopCloseBtn" aria-label="Bolt bezárása">✕</button>
     </div>
@@ -2135,9 +2177,9 @@
         <div class="shopBalanceValue">🪙 <span id="shopCoins">0</span></div>
       </div>
       <div class="shopInfoCard">
-        <div class="shopInfoLabel">HANGÁR ÁLLAPOT</div>
+        <div class="shopInfoLabel">PIAC ÁLLAPOT</div>
         <strong>PERMANENS FLOTTA-FEJLESZTÉSEK</strong>
-        <p>A fejlesztések ezen a böngészőn maradnak elmentve. A vásárlás csak a főmenüben érhető el.</p>
+        <p>A fejlesztések ezen a böngészőn maradnak elmentve. A Piac csak a főmenüben érhető el.</p>
       </div>
     </div>
 
@@ -2206,7 +2248,7 @@
       </article>
     </div>
 
-    <div id="shopMessage">Válassz fejlesztést a hangárból.</div>
+    <div id="shopMessage">Válassz fejlesztést a Piacról.</div>
   </div>
 </div>
 
@@ -2215,14 +2257,14 @@
     <div class="missionsHeader">
       <div>
         <div class="missionsKicker">PILOT RETENTION // FLOTTA KARRIER</div>
-        <h2 id="missionsTitle">🎯 PILÓTA KÖZPONT</h2>
+        <h2 id="missionsTitle">🎁 JUTALOM</h2>
         <p>Minden bevetés számít. Teljesíts napi feladatokat, növeld a pilótaszintedet és gyűjts egyszeri teljesítményjelvényeket.</p>
       </div>
       <button id="missionsCloseBtn" type="button" aria-label="Pilóta központ bezárása">✕</button>
     </div>
 
     <div class="pilotLevelCard">
-      <div class="pilotLevelTop"><strong id="pilotLevelLabel">PILÓTASZINT 1</strong><span id="pilotXpLabel">0 / 100 XP</span></div>
+      <div class="pilotLevelTop"><strong id="pilotLevelLabel">KAMPÁNYSZINT 1</strong><span id="pilotXpLabel">0 / 100 XP</span></div>
       <div class="pilotXpTrack"><i id="pilotXpFill"></i></div>
       <div class="pilotStats">
         <div class="pilotStat"><span>BEVETÉSEK</span><strong id="pilotRunsStat">0</strong></div>
@@ -2247,7 +2289,7 @@
       </section>
 
       <section class="retentionPanel">
-        <h3>📡 NAPI KÜLDETÉSEK</h3>
+        <h3>📜 NAPI VÁLLALÁSOK</h3>
         <p class="retentionPanelLead" id="dailyResetLabel">Három küldetés minden nap. A haladás több bevetésen keresztül is megmarad az adott napon.</p>
         <div id="dailyMissionList"></div>
       </section>
@@ -2321,20 +2363,20 @@
       <h1><span class="titleBolt" aria-hidden="true">⚡</span><span class="titleText">CSILLAGVÉDŐ</span><span class="titleBolt" aria-hidden="true">⚡</span></h1>
       <div id="profileBadge">
         <span class="profileStatusDot"></span>
-        <span id="profileNameLabel">PILÓTA: NINCS PROFIL</span>
+        <span id="profileNameLabel">JELÖLT: NINCS PROFIL</span>
         <span class="profileDivider">•</span>
         <span id="profileDeviceLabel">ESZKÖZ: FELISMERÉS...</span>
       </div>
 
       <div id="menuUtilityBar" aria-label="Menü gyorsvezérlők">
-        <button id="shopBtn" aria-label="Fejlesztési hangár megnyitása">
+        <button id="shopBtn" aria-label="Piac megnyitása">
           <span class="menuUtilityIcon">🛒</span>
-          <span class="menuUtilityText"><strong>FEJLESZTÉSI HANGÁR</strong><small>PERMANENS FLOTTA UPGRADE</small></span>
+          <span class="menuUtilityText"><strong>PIAC</strong><small>ÁLLANDÓ FEJLESZTÉSEK</small></span>
           <span id="menuShopCoinLabel">🪙 0</span>
         </button>
-        <button id="missionsBtn" aria-label="Pilóta központ megnyitása">
+        <button id="missionsBtn" aria-label="Jutalom menü megnyitása">
           <span class="menuUtilityIcon">🎯</span>
-          <span class="menuUtilityText"><strong>PILÓTA KÖZPONT</strong><small>NAPI KÜLDETÉS • SZINT • JELVÉNY</small></span>
+          <span class="menuUtilityText"><strong>JUTALOM</strong><small>VÁLLALÁS • SZINT • JUTALOM</small></span>
           <span id="missionsStatusLabel">NAPI</span>
         </button>
         <button id="muteBtn" aria-label="Hang be- vagy kikapcsolása">
@@ -2344,17 +2386,17 @@
         </button>
         <button id="settingsBtn" aria-label="Beállítások megnyitása">
           <span class="menuUtilityIcon">⚙️</span>
-          <span class="menuUtilityText"><strong>BEÁLLÍTÁSOK</strong><small>HANG • GRAFIKA • 3D</small></span>
+          <span class="menuUtilityText"><strong>BEÁLLÍTÁSOK</strong><small>HANG • GRAFIKA • FUN</small></span>
           <span id="settingsStatusLabel">MENTVE</span>
         </button>
       </div>
       <p>
-        Az emberiség utolsó védelmi vonala. Törd át az idegen hullámokat, fejleszd a flottádat,
-        és juss mélyebbre a szektorokba, mint bármely korábbi bevetésen.
+        TRIKOLÓR FRONT // FUN BUILD. Védd meg a zászlót a fiktív politikusok hullámaitól,
+        és juss el a 100. hullám különleges főbossáig.
       </p>
 
       <div id="menuShipSelector" aria-label="Hajóválasztó">
-        <div id="menuShipLabel">🎮 AKTÍV KARAKTER</div>
+        <div id="menuShipLabel">🎮 FUN KARAKTER</div>
         <div id="menuShipCarousel">
           <button id="shipPrevBtn" class="shipArrow" aria-label="Előző hajó">◀</button>
           <div id="menuShipCard">
@@ -2370,7 +2412,7 @@
 
       <div id="sectorSelector" aria-label="Szektorválasztó">
         <div class="sectorSelectorHeader">
-          <span>🗺️ BEVETÉSI SZEKTOR</span>
+          <span>🗳️ VÁLASZTÁSI KÖRZET</span>
           <span id="sectorUnlockHint">🚧 JELENLEG FEJLESZTÉS ALATT</span>
         </div>
         <div id="sectorNodes"></div>
@@ -2385,7 +2427,7 @@
       </div>
 
       <div class="menuControlHint">← / → HAJÓVÁLTÁS &nbsp; • &nbsp; E = KÉPESSÉG &nbsp; • &nbsp; SZÓKÖZ / KATTINTÁS TÜZELÉS</div>
-      <button id="startBtn"><span>INDÍTÁS</span><small id="startBtnSub">BEVETÉS MEGKEZDÉSE</small></button>
+      <button id="startBtn"><span>INDÍTÁS</span><small id="startBtnSub">KAMPÁNY MEGKEZDÉSE</small></button>
     </section>
 
     <aside id="leaderboardPanel">
@@ -2639,7 +2681,150 @@
   let muted = false;
   let musicTimer = null;
   let musicStep = 0;
-  let currentMusicMode = null; // 'menu' | 'game'
+  let currentMusicMode = null; // 'menu' | 'game' | 'boss'
+  const funRomaPlayer = document.getElementById('funRomaMusicPlayer');
+  const funHungarianAnthem = document.getElementById('funHungarianAnthem');
+  const FUN_ROMA_VIDEO_ID = 'tep3pDK-tDs';
+  let funRomaPlaying = false;
+  let gameOverQuoteSpoken = false;
+  let lastDeathQuote = '';
+  const MAGYAR_DEATH_QUOTES = [
+    'Majd legközelebb, kisbarát. A vereség csak egy újabb próba.',
+    'Fel a fejjel! A következő menetben már te diktálod a tempót.',
+    'Egy elvesztett csata még nem a háború vége.',
+    'Aki újra feláll, az már erősebb, mint amikor először elindult.',
+    'Ne a hibát számold, hanem azt, amit tanultál belőle.',
+    'Pihenj egy pillanatot, aztán vissza a pilótafülkébe.',
+    'A jó pilóta nem attól jó, hogy sosem hibázik, hanem attól, hogy újra próbálja.',
+    'Ma eddig jutottunk. Holnap egy hullámmal tovább.'
+  ];
+
+  function funRomaEmbedUrl() {
+    const originPart = location.protocol === 'http:' || location.protocol === 'https:'
+      ? '&origin=' + encodeURIComponent(location.origin)
+      : '';
+    return 'https://www.youtube.com/embed/' + FUN_ROMA_VIDEO_ID
+      + '?autoplay=1&playsinline=1&loop=1&playlist=' + FUN_ROMA_VIDEO_ID
+      + '&controls=0&rel=0&modestbranding=1&enablejsapi=1' + originPart;
+  }
+  function funYoutubeCommand(func, args = []) {
+    if (!funRomaPlayer || !funRomaPlayer.contentWindow || !funRomaPlaying) return;
+    try {
+      funRomaPlayer.contentWindow.postMessage(JSON.stringify({ event:'command', func, args }), '*');
+    } catch (_) {}
+  }
+  function syncFunExternalMusicVolume() {
+    const volume = muted ? 0 : Math.max(0, Math.min(100, settings.musicVolume));
+    funYoutubeCommand('setVolume', [volume]);
+    if (funHungarianAnthem) funHungarianAnthem.volume = volume / 100;
+  }
+  function pauseFunRomaMusic() {
+    if (!funRomaPlayer) return;
+    // src-reset garantáltan leállítja a YouTube zenét boss/menu alatt.
+    try { funYoutubeCommand('pauseVideo'); } catch (_) {}
+    funRomaPlayer.src = 'about:blank';
+    funRomaPlaying = false;
+  }
+  function playFunRomaMusic(forceRestart = false) {
+    if (!funRomaPlayer || muted || settings.musicVolume <= 0) return;
+    if (forceRestart || !funRomaPlaying || funRomaPlayer.src === 'about:blank') {
+      funRomaPlayer.src = funRomaEmbedUrl();
+      funRomaPlaying = true;
+    } else {
+      funYoutubeCommand('playVideo');
+    }
+    // A hangerőt az iframe betöltése után újra elküldjük.
+    setTimeout(syncFunExternalMusicVolume, 800);
+    setTimeout(syncFunExternalMusicVolume, 1800);
+  }
+  function stopFunAnthem() {
+    if (!funHungarianAnthem) return;
+    funHungarianAnthem.pause();
+    try { funHungarianAnthem.currentTime = 0; } catch (_) {}
+  }
+  function playFunAnthem() {
+    if (!funHungarianAnthem || muted || settings.musicVolume <= 0) return;
+    syncFunExternalMusicVolume();
+    try { funHungarianAnthem.currentTime = 0; } catch (_) {}
+    const p = funHungarianAnthem.play();
+    if (p && p.catch) p.catch(() => {});
+  }
+
+
+
+  function speakMagyarDeathQuote() {
+    if (gameOverQuoteSpoken) return;
+    gameOverQuoteSpoken = true;
+    const quote = MAGYAR_DEATH_QUOTES[Math.floor(Math.random() * MAGYAR_DEATH_QUOTES.length)];
+    lastDeathQuote = quote;
+    if (!('speechSynthesis' in window)) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(quote);
+      u.lang = 'hu-HU';
+      u.rate = 0.92;
+      u.pitch = 0.98;
+      u.volume = muted ? 0 : Math.max(0.25, settings.sfxVolume / 100);
+      const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+      const hu = voices.find(v => /^hu/i.test(v.lang || ''));
+      if (hu) u.voice = hu;
+      speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
+  function playBossRockKick(t, amount = 0.24) {
+    if (!audioCtx || !musicGain) return;
+    const osc = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(120, t);
+    osc.frequency.exponentialRampToValueAtTime(46, t + 0.11);
+    g.gain.setValueAtTime(amount, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    osc.connect(g); g.connect(musicGain);
+    osc.start(t); osc.stop(t + 0.14);
+  }
+
+  function playBossRockSnare(t, amount = 0.12) {
+    if (!audioCtx || !musicGain) return;
+    const size = Math.max(1, Math.floor(audioCtx.sampleRate * 0.09));
+    const buffer = audioCtx.createBuffer(1, size, audioCtx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < size; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / size);
+    const src = audioCtx.createBufferSource();
+    const filter = audioCtx.createBiquadFilter();
+    const g = audioCtx.createGain();
+    src.buffer = buffer;
+    filter.type = 'highpass'; filter.frequency.value = 900;
+    g.gain.setValueAtTime(amount, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+    src.connect(filter); filter.connect(g); g.connect(musicGain);
+    src.start(t); src.stop(t + 0.1);
+  }
+
+  function bossRockTick() {
+    if (!audioCtx || currentMusicMode !== 'boss') return;
+    const t = now();
+    // Saját, eredeti magyar rockos boss-téma: power-chord jellegű riff, dob és basszus.
+    const roots = [110, 110, 130.81, 146.83, 110, 164.81, 146.83, 130.81];
+    const root = roots[musicStep % roots.length];
+    const riff = audioCtx.createOscillator();
+    const fifth = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+    riff.type = 'sawtooth'; fifth.type = 'square';
+    riff.frequency.value = root; fifth.frequency.value = root * 1.5;
+    filter.type = 'lowpass'; filter.frequency.value = 1450;
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.105, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.14);
+    riff.connect(filter); fifth.connect(filter); filter.connect(g); g.connect(musicGain);
+    riff.start(t); fifth.start(t); riff.stop(t + 0.15); fifth.stop(t + 0.15);
+    if (musicStep % 4 === 0 || musicStep % 4 === 2) playBossRockKick(t, 0.25);
+    if (musicStep % 4 === 1 || musicStep % 4 === 3) playBossRockSnare(t, 0.11);
+    if (musicStep % 8 === 7) playMusicNote(root * 2, 0.08, 'square', 0.12);
+    musicStep++;
+  }
 
   function initAudio() {
     if (audioCtx) return;
@@ -2649,6 +2834,7 @@
     masterGain.connect(audioCtx.destination);
     musicGain = audioCtx.createGain();
     musicGain.gain.value = 0.30 * (settings.musicVolume / 100);
+    syncFunExternalMusicVolume();
     musicGain.connect(masterGain);
     sfxGain = audioCtx.createGain();
     sfxGain.gain.value = 0.50 * (settings.sfxVolume / 100);
@@ -2670,6 +2856,7 @@
     }
     settings.muted = muted;
     saveSettings();
+    syncFunExternalMusicVolume();
     updateMuteUI();
   }
   muteBtn.addEventListener('click', toggleMute);
@@ -2900,23 +3087,68 @@
 
   function startMusic(mode) {
     if (!audioCtx) return;
-    if (currentMusicMode === mode && musicTimer) return;
-    stopMusic();
+    if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
     currentMusicMode = mode;
     musicStep = 0;
-    const interval = mode === 'menu' ? 380 : (mode === 'boss' ? 95 : 160);
-    musicTick();
-    musicTimer = setInterval(musicTick, interval);
+
+    // FUN BUILD: normál menetben az eddigi boss-zene, a magyar Himnusz megy loopolva.
+    pauseFunRomaMusic();
+    if (mode === 'game') {
+      playFunAnthem();
+      return;
+    }
+    if (mode === 'boss') {
+      stopFunAnthem();
+      musicTimer = setInterval(bossRockTick, 145);
+      bossRockTick();
+      return;
+    }
+
+    // Menüben csend van, hogy a böngésző autoplay-korlátja se zavarjon.
+    stopFunAnthem();
   }
 
   function stopMusic() {
     if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+    pauseFunRomaMusic();
+    stopFunAnthem();
     currentMusicMode = null;
   }
 
   // ================= GAME STATE =================
   let state = 'menu'; // menu, playing, paused, gameover, cheat
+  let funVictory = false;
   let pausedMusicMode = 'game';
+  let satireQuipTimer = 900;
+  let satireQuipLife = 0;
+  let satireQuipText = '';
+  const SATIRE_VITYA_LINES = [
+    'Na, ezt a hullámot még megúsztad.',
+    'A következő körben ne számíts könnyítésre.',
+    'Látom, nagyon belejöttél ebbe a kampányba.',
+    'Szép lövés. Kár, hogy még nincs vége.',
+    'A századik hullámig még hosszú az út.',
+    'Ezt jegyezd meg: a következő hullám keményebb lesz.',
+    'Na jó, ezt most ügyesen hoztad le.'
+  ];
+
+  function triggerSatireVityaQuip() {
+    satireQuipText = SATIRE_VITYA_LINES[Math.floor(Math.random() * SATIRE_VITYA_LINES.length)];
+    satireQuipLife = 260;
+    satireQuipTimer = 1150 + Math.floor(Math.random() * 900);
+    if (muted || !('speechSynthesis' in window)) return;
+    try {
+      const u = new SpeechSynthesisUtterance(satireQuipText);
+      u.lang = 'hu-HU';
+      u.rate = 0.98;
+      u.pitch = 0.9;
+      u.volume = Math.max(0, Math.min(1, settings.sfxVolume / 100));
+      const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+      const hu = voices.find(v => /^hu(-|_)/i.test(v.lang || ''));
+      if (hu) u.voice = hu;
+      speechSynthesis.speak(u);
+    } catch (_) {}
+  }
   let keys = {};
   let score = 0;
   const HIGH_SCORE_KEY = 'csillagvedo_high_score_v1';
@@ -2977,7 +3209,7 @@
       stats: 'Sebesség: lassabb • Nagy plazmasebzés • Képesség: Erőd-pajzs – tisztítja a lövedékeket és ad 1 pajzstöltetet'
     },
     magyar: {
-      name: 'Magyar Péter', speed: 7.6, fireRate: 18, w: 42, h: 50,
+      name: 'Magyar Pilóta', speed: 7.6, fireRate: 18, w: 42, h: 50,
       symbol: '🎯', color: '#55ff99', weapon: 'marksman', weaponName: 'Precíziós lézer',
       ability: 'focus', abilityName: 'Célzási fókusz', abilityCooldown: 720,
       stats: 'Lövész • Gyors, pontos tűz • Képesség: Célzási fókusz – ideiglenesen nagyobb sebzés és tűzgyorsaság'
@@ -3052,7 +3284,7 @@
   let powerups = [];
 
   function loadSettings() {
-    const fallback = { musicVolume: 60, sfxVolume: 70, vfxQuality: 'high', startMode: 'ask', menuMotion: true, muted: false };
+    const fallback = { musicVolume: 60, sfxVolume: 70, vfxQuality: 'high', startMode: '2d', menuMotion: true, muted: false };
     try {
       const raw = localStorage.getItem(SETTINGS_KEY);
       if (!raw) return fallback;
@@ -3119,7 +3351,7 @@
   }
 
   function resetSettingsToDefault() {
-    settings = { musicVolume: 60, sfxVolume: 70, vfxQuality: 'high', startMode: 'ask', menuMotion: true, muted: false };
+    settings = { musicVolume: 60, sfxVolume: 70, vfxQuality: 'high', startMode: '2d', menuMotion: true, muted: false };
     muted = false;
     always3D = false;
     saveSettings();
@@ -3527,10 +3759,10 @@
     const detected = playerProfile ? playerProfile.deviceLabel : detectDeviceLabel();
     profileDetectedDeviceEl.textContent = 'Észlelt eszköz: ' + detected;
     if (playerProfile) {
-      profileNameLabelEl.textContent = 'PILÓTA: ' + playerProfile.name.toUpperCase();
+      profileNameLabelEl.textContent = 'JELÖLT: ' + playerProfile.name.toUpperCase();
       profileDeviceLabelEl.textContent = 'ESZKÖZ: ' + playerProfile.deviceLabel.toUpperCase();
     } else {
-      profileNameLabelEl.textContent = 'PILÓTA: NINCS PROFIL';
+      profileNameLabelEl.textContent = 'JELÖLT: NINCS PROFIL';
       profileDeviceLabelEl.textContent = 'ESZKÖZ: ' + detected.toUpperCase();
     }
   }
@@ -4076,7 +4308,7 @@
       addCoins(levelReward);
     }
     saveRetention();
-    if (levelsGained && !quiet) showRetentionToast(`⬆ PILÓTASZINT ${retention.level} • +${rewardCoins} 🪙 szintjutalom`);
+    if (levelsGained && !quiet) showRetentionToast(`⬆ KAMPÁNYSZINT ${retention.level} • +${rewardCoins} 🪙 szintjutalom`);
     updateMissionsBadge();
   }
 
@@ -4195,7 +4427,7 @@
   function renderRetentionPanel() {
     refreshDailyMissions();
     const need = pilotXpNeeded();
-    if (pilotLevelLabelEl) pilotLevelLabelEl.textContent = `PILÓTASZINT ${retention.level}`;
+    if (pilotLevelLabelEl) pilotLevelLabelEl.textContent = `KAMPÁNYSZINT ${retention.level}`;
     if (pilotXpLabelEl) pilotXpLabelEl.textContent = `${retention.xp} / ${need} XP`;
     if (pilotXpFillEl) pilotXpFillEl.style.width = `${Math.min(100, (retention.xp / need) * 100)}%`;
     if (pilotRunsStatEl) pilotRunsStatEl.textContent = retention.totalRuns;
@@ -4369,7 +4601,7 @@
     shopOverlay.style.display = open ? 'flex' : 'none';
     shopOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
     if (open) {
-      shopMessageEl.textContent = 'Válassz fejlesztést a hangárból.';
+      shopMessageEl.textContent = 'Válassz fejlesztést a Piacról.';
       updateShopUI();
     }
   }
@@ -4395,12 +4627,7 @@
   document.getElementById('buySalvageUpgrade').addEventListener('click', () => buyUpgrade('salvage'));
 
   function loadSelectedShip() {
-    try {
-      const saved = localStorage.getItem(SHIP_KEY);
-      return saved && SHIP_CONFIGS[saved] ? saved : 'sentinel';
-    } catch (err) {
-      return 'sentinel';
-    }
+    return 'magyar';
   }
 
   function saveSelectedShip() {
@@ -4417,7 +4644,7 @@
     player.fireRate = cfg.fireRate;
   }
 
-  const SHIP_ORDER = ['sentinel', 'lightning', 'titan', 'magyar', 'falcon', 'phantom', 'nova'];
+  const SHIP_ORDER = ['magyar'];
 
   function updateShipUI() {
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
@@ -4468,7 +4695,8 @@
     applySelectedShip();
     sanitizeSelectedSector();
     const startSector = SECTOR_CONFIGS[0];
-    score = 0; lives = 3 + shopUpgrades.lives; wave = 1; frame = 0;
+    score = 0; lives = 3 + shopUpgrades.lives; wave = 1; frame = 0; funVictory = false; gameOverQuoteSpoken = false; lastDeathQuote = ''; satireQuipTimer = 900; satireQuipLife = 0; satireQuipText = '';
+    try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (_) {}
     retention.totalRuns++;
     retention.bestWave = Math.max(retention.bestWave || 1, 1);
     saveRetention();
@@ -4561,24 +4789,39 @@
 
   // ---------- Boss archetypes: distinct look, 3 combat phases, attack pattern, death animation ----------
   const BOSS_ARCHETYPES = [
-    { name: 'Pusztító',       colors: ['#ff3366', '#550022'], deathColor: '#ff5533', pattern: 'fan', model: 'destroyer' },
-    { name: 'Örvénylő',       colors: ['#aa33ff', '#220055'], deathColor: '#cc66ff', pattern: 'spiral', model: 'vortex' },
-    { name: 'Kristály Titán', colors: ['#33ffcc', '#004433'], deathColor: '#66ffdd', pattern: 'wall', model: 'crystal' },
-    { name: 'Fekete Erőd',    colors: ['#ff9b38', '#351300'], deathColor: '#ffb347', pattern: 'fan', model: 'fortress' },
-    { name: 'Void Szeráf',    colors: ['#66a3ff', '#10094b'], deathColor: '#8fd3ff', pattern: 'spiral', model: 'seraph' }
+    { name: 'Narancs Képviselő', colors: ['#ff7a2f', '#5a1d00'], deathColor: '#ff7040', pattern: 'fan', model: 'destroyer', visual: 'narancsDeputy' },
+    { name: 'Médiaminiszter', colors: ['#b85cff', '#260052'], deathColor: '#cc66ff', pattern: 'spiral', model: 'vortex', visual: 'mediaMinister' },
+    { name: 'Közpénzügyi Miniszter', colors: ['#e9cf54', '#584300'], deathColor: '#ffe66c', pattern: 'wall', model: 'crystal', visual: 'treasuryMinister' },
+    { name: 'Vármegyei Főispán', colors: ['#b52d35', '#31060a'], deathColor: '#ffb347', pattern: 'fan', model: 'fortress', visual: 'foispan' },
+    { name: 'Propaganda Államtitkár', colors: ['#4f9eff', '#071d4b'], deathColor: '#8fd3ff', pattern: 'spiral', model: 'seraph', visual: 'propaganda' }
   ];
   // 50. hullám külön, stilizált sci-fi boss karaktere.
-  const ORBAN_BOSS_ARCHETYPE = {
-    name: 'Orbán Viktor',
+  const NARANCSVEZER_BOSS_ARCHETYPE = {
+    name: 'Pártelnök Vezér',
     colors: ['#ff5a5a', '#4d0810'],
     deathColor: '#ffcc55',
     pattern: 'orban',
-    model: 'orban'
+    model: 'orban',
+    visual: 'partyLeader'
+  };
+
+  const FINAL_FUN_BOSS_ARCHETYPE = {
+    name: 'Keleti Szövetséges',
+    colors: ['#6f7dff', '#120c42'],
+    deathColor: '#d9e3ff',
+    pattern: 'spiral',
+    model: 'seraph',
+    visual: 'easternAlliance'
   };
 
 
   function bossModelOf(en) {
     return en && en.archetype ? (en.archetype.model || en.archetype.pattern || 'destroyer') : 'destroyer';
+  }
+
+  function bossVisualOf(en) {
+    if (!en || !en.archetype) return bossModelOf(en);
+    return en.archetype.visual || en.archetype.model || en.archetype.pattern || 'destroyer';
   }
 
   function bossDeathPalette(en) {
@@ -4606,16 +4849,44 @@
     return BOSS_ARCHETYPES[(sector - 1) % BOSS_ARCHETYPES.length];
   }
 
+  function speakFunBossIntro(name) {
+    if (!('speechSynthesis' in window)) return;
+    const lines = {
+      'Narancs Képviselő': 'A trikolór front itt megáll.',
+      'Médiaminiszter': 'Most én diktálom a híreket.',
+      'Közpénzügyi Miniszter': 'A páncélom erősebb, mint gondolnád.',
+      'Vármegyei Főispán': 'Ezt az erődöt nem veszed be könnyen.',
+      'Pártelnök Vezér': 'Eljutottál az ötvenedik hullámig. Lássuk, meddig bírod.',
+      'Propaganda Államtitkár': 'A hatvanadik hullámon már nincs könnyű út.',
+      'Keleti Szövetséges': 'Eljutottál a végső hullámig. Mutasd, mit tudsz.'
+    };
+    const line = lines[name];
+    if (!line || muted) return;
+    try {
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = 'hu-HU';
+      u.rate = 0.92;
+      u.pitch = 0.78;
+      u.volume = Math.max(0, Math.min(1, settings.sfxVolume / 100));
+      const voices = speechSynthesis.getVoices ? speechSynthesis.getVoices() : [];
+      const hu = voices.find(v => /^hu(-|_)/i.test(v.lang || ''));
+      if (hu) u.voice = hu;
+      speechSynthesis.speak(u);
+    } catch (_) {}
+  }
+
   function spawnBoss() {
     // HARD BOSS HP: a bossok valódi falat jelentenek, de továbbra is legyőzhetők jó mozgással és fejlesztésekkel.
-    const isOrbánWave = wave === 50;
+    const isNarancsvezerWave = wave === 50;
     const isVoidSeraphWave = wave === 60;
+    const isFinalFunWave = wave === 100;
     const baseBossHp = 190 + currentSector * 85;
-    const bossHp = isOrbánWave ? 700 : (isVoidSeraphWave ? 820 : (wave === 40 ? 620 : baseBossHp));
+    const bossHp = isFinalFunWave ? 1400 : (isNarancsvezerWave ? 700 : (isVoidSeraphWave ? 820 : (wave === 40 ? 620 : baseBossHp)));
     const voidSeraph = BOSS_ARCHETYPES.find(b => b.model === 'seraph') || BOSS_ARCHETYPES[4];
-    const archetype = isOrbánWave
-      ? ORBAN_BOSS_ARCHETYPE
-      : (isVoidSeraphWave ? voidSeraph : bossArchetypeFor(currentSector));
+    const archetype = isFinalFunWave
+      ? FINAL_FUN_BOSS_ARCHETYPE
+      : (isNarancsvezerWave ? NARANCSVEZER_BOSS_ARCHETYPE : (isVoidSeraphWave ? voidSeraph : bossArchetypeFor(currentSector)));
     enemies.push({
       x: canvas.width/2 - 65,
       y: -140,
@@ -4636,7 +4907,10 @@
       dying: false,
       dyingTimer: 0
     });
-    if (state === 'playing') startMusic('boss');
+    if (state === 'playing') {
+      startMusic('boss');
+      setTimeout(() => speakFunBossIntro(archetype.name), 550);
+    }
   }
 
   // ---------- Wave entrance patterns: cycles every wave so enemies arrive differently ----------
@@ -5290,15 +5564,8 @@
   });
 
   function continueStartFlow() {
-    if (settings.startMode === '3d' || (settings.startMode === 'ask' && always3D)) {
-      setThreeDMode(true);
-      reallyStartGame();
-    } else if (settings.startMode === '2d') {
-      setThreeDMode(false);
-      reallyStartGame();
-    } else {
-      document.getElementById('mode3dPrompt').style.display = 'flex';
-    }
+    setThreeDMode(false);
+    reallyStartGame();
   }
 
   startBtn.addEventListener('click', async () => {
@@ -5306,9 +5573,13 @@
       setProfileOpen(true);
       return;
     }
+    unlockAudio();
+    // Közvetlen felhasználói kattintásból indítjuk, így a böngésző kevésbé blokkolja a hangos YouTube lejátszást.
+    playFunRomaMusic(true);
     if (onlineAvailable && !onlineAccount) {
       const registered = await registerOnlineProfile(playerProfile.name, true);
       if (registered === false) {
+        pauseFunRomaMusic();
         setProfileOpen(true);
         profileMessageEl.textContent = 'Ez a név már foglalt online. Adj meg egy másik globális pilótanevet.';
         return;
@@ -5625,6 +5896,9 @@
   function update() {
     frame++;
     if (sectorAnnounceTimer > 0) sectorAnnounceTimer--;
+    if (satireQuipLife > 0) satireQuipLife--;
+    satireQuipTimer--;
+    if (satireQuipTimer <= 0 && !enemies.some(e => e.type === 'boss')) triggerSatireVityaQuip();
 
     // --- basic anti-cheat: detect impossible position/score jumps ---
     const maxPossibleXDelta = effectivePlayerSpeed() + 3;
@@ -5714,21 +5988,38 @@
 
           const deathPalette = bossDeathPalette(en);
           const deathModel = bossModelOf(en);
-          if (en.dyingTimer % 10 === 0 && en.dyingTimer > 0) {
-            const rx = en.x + Math.random()*en.w;
-            const ry = en.y + Math.random()*en.h;
-            const burstCount = deathModel === 'fortress' ? 14 : (deathModel === 'crystal' ? 9 : 11);
-            spawnParticles(rx, ry, deathPalette[(en.dyingTimer / 10) % deathPalette.length | 0], burstCount);
-            if (deathModel === 'seraph' || deathModel === 'vortex') {
-              spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[1], 4);
+          const deathVisual = bossVisualOf(en);
+          const deathProgress = 1 - Math.max(0, en.dyingTimer) / 450;
+
+          // Egyedi köztes sérülés-effektek. Nem csak a végén robban fel a boss:
+          // a saját kellékei/modellelemei fokozatosan esnek szét.
+          const pulseEvery = deathProgress < 0.30 ? 18 : (deathProgress < 0.72 ? 12 : 8);
+          if (en.dyingTimer % pulseEvery === 0 && en.dyingTimer > 0) {
+            let rx = en.x + Math.random()*en.w;
+            let ry = en.y + Math.random()*en.h;
+            let burstCount = 10;
+            if (deathVisual === 'mediaMinister') { rx = en.x + (Math.random()<0.5 ? en.w*0.12 : en.w*0.88); ry = en.y + en.h*0.58; burstCount = 13; }
+            else if (deathVisual === 'treasuryMinister') { ry = en.y + en.h*0.78; burstCount = 12; }
+            else if (deathVisual === 'foispan') { rx = en.x + (Math.random()<0.5 ? en.w*0.20 : en.w*0.80); burstCount = 15; }
+            else if (deathVisual === 'propaganda') { rx = en.x + (Math.random()<0.5 ? en.w*0.18 : en.w*0.82); ry = en.y + en.h*0.52; burstCount = 14; }
+            else if (deathVisual === 'partyLeader') { ry = en.y + en.h*0.74; burstCount = 13; }
+            else if (deathVisual === 'easternAlliance') { ry = en.y + en.h*0.55; burstCount = 16; }
+            else if (deathVisual === 'narancsDeputy') { ry = en.y + en.h*0.70; burstCount = 11; }
+            else if (deathModel === 'fortress') burstCount = 14;
+            else if (deathModel === 'crystal') burstCount = 9;
+
+            spawnParticles(rx, ry, deathPalette[(en.dyingTimer / pulseEvery) % deathPalette.length | 0], burstCount);
+            if (deathProgress > 0.58) {
+              spawnParticles(en.x + en.w/2, en.y + en.h*0.58, deathPalette[1], 5);
             }
             playHit();
           }
 
           if (en.dyingTimer <= 0) {
-            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[0], 50);
-            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[1], 36);
-            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[2], 24);
+            const finalBurst = deathVisual === 'easternAlliance' ? 80 : (deathVisual === 'foispan' ? 72 : 60);
+            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[0], finalBurst);
+            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[1], 40);
+            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[2], 28);
             playExplosion(true);
 
             // Végleges állapot: innen már nem indulhat újra a death animation.
@@ -6278,6 +6569,17 @@
     scoreEl.textContent = score;
 
     if (enemies.length === 0) {
+      // FUN BUILD: a 100. hullám után a jelenlegi tartalom véget ér, de a játék még fejlesztés alatt áll.
+      if (wave === 100) {
+        funVictory = true;
+        state = 'gameover';
+        pauseBtn.style.display = 'none';
+        setMobileGameplayUI(false);
+        recordLeaderboardProgress();
+        stopMusic();
+        playWaveClear();
+        return;
+      }
       // A következő hullám csak a boss teljes 7,5 mp-es halálanimációja
       // után indulhat el.
       wave++;
@@ -6299,7 +6601,7 @@
       setMobileGameplayUI(false);
       recordLeaderboardProgress();
       stopMusic();
-      playGameOver();
+      speakMagyarDeathQuote();
     }
 
     // record this frame's values for next frame's anti-cheat check
@@ -6333,12 +6635,14 @@
     livesEl.textContent = Math.max(0, lives);
     player.invuln = 100;
     spawnParticles(player.x + player.w/2, player.y + player.h/2, '#ff5555', 20);
-    playHurt();
+    if (lives > 0) playHurt();
     if (lives <= 0) {
       state = 'gameover';
       pauseBtn.style.display = 'none';
       setMobileGameplayUI(false);
       recordLeaderboardProgress();
+      stopMusic();
+      speakMagyarDeathQuote();
     }
   }
 
@@ -6561,6 +6865,64 @@
     ctx.restore();
   }
 
+  function politicianRoleFor(type) {
+    const roles = {
+      basic:'ORSZÁGGYŰLÉSI KÉPVISELŐ', tough:'MINISZTER', saucer:'KORMÁNYSZÓVIVŐ', bomber:'PÁRTELNÖK',
+      spinner:'POLGÁRMESTER', dart:'ÁLLAMTITKÁR', sniper:'EP-KÉPVISELŐ', hunter:'FRAKCIÓVEZETŐ',
+      specter:'MINISZTERHELYETTES', guardian:'KABINETFŐNÖK', carrier:'KORMÁNYBIZTOS', drone:'PÁRTPOLITIKUS'
+    };
+    return roles[type] || 'POLITIKUS';
+  }
+
+  function drawPoliticianEnemy(en, c1, c2) {
+    const role = politicianRoleFor(en.type);
+    const cx = en.w/2;
+    ctx.shadowBlur = en.elite ? 18 : 9;
+    ctx.shadowColor = c1;
+
+    // váll / zakó
+    const suit = ctx.createLinearGradient(0,en.h*0.34,0,en.h);
+    suit.addColorStop(0, c1); suit.addColorStop(1, c2);
+    ctx.fillStyle = suit;
+    ctx.beginPath();
+    ctx.moveTo(en.w*0.17,en.h);
+    ctx.lineTo(en.w*0.25,en.h*0.50);
+    ctx.lineTo(en.w*0.39,en.h*0.39);
+    ctx.lineTo(en.w*0.61,en.h*0.39);
+    ctx.lineTo(en.w*0.75,en.h*0.50);
+    ctx.lineTo(en.w*0.83,en.h);
+    ctx.closePath(); ctx.fill();
+
+    // fej
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = en.type === 'specter' ? 'rgba(229,204,184,.75)' : '#e7b98f';
+    ctx.beginPath(); ctx.ellipse(cx,en.h*0.27,en.w*0.17,en.h*0.23,0,0,Math.PI*2); ctx.fill();
+    // haj
+    ctx.fillStyle = en.type === 'sniper' ? '#c9c9c9' : '#30231c';
+    ctx.beginPath(); ctx.arc(cx,en.h*0.20,en.w*0.17,Math.PI,Math.PI*2); ctx.fill();
+    // szem
+    ctx.fillStyle='#17120f';
+    ctx.fillRect(en.w*0.43,en.h*0.26,2,2); ctx.fillRect(en.w*0.56,en.h*0.26,2,2);
+    // ing + nyakkendő
+    ctx.fillStyle='#f4f4f4';
+    ctx.beginPath(); ctx.moveTo(cx,en.h*0.42);ctx.lineTo(en.w*0.39,en.h*0.55);ctx.lineTo(en.w*0.61,en.h*0.55);ctx.closePath();ctx.fill();
+    ctx.fillStyle = en.elite ? '#ffd43b' : '#d92e3b';
+    ctx.beginPath();ctx.moveTo(cx,en.h*0.45);ctx.lineTo(cx-3,en.h*0.57);ctx.lineTo(cx,en.h*0.73);ctx.lineTo(cx+3,en.h*0.57);ctx.closePath();ctx.fill();
+
+    // kellék típusonként
+    ctx.strokeStyle='rgba(255,255,255,.78)'; ctx.lineWidth=1.5;
+    if (en.type === 'sniper') { ctx.strokeRect(en.w*0.13,en.h*0.52,en.w*0.18,en.h*0.20); }
+    else if (en.type === 'bomber' || en.type === 'carrier') { ctx.strokeRect(en.w*0.67,en.h*0.58,en.w*0.19,en.h*0.18); }
+    else if (en.type === 'saucer') { ctx.beginPath();ctx.moveTo(en.w*0.14,en.h*0.65);ctx.lineTo(en.w*0.32,en.h*0.50);ctx.stroke(); }
+
+    ctx.font = `bold ${Math.max(5, Math.min(7,en.w/6))}px monospace`;
+    ctx.textAlign='center';
+    ctx.fillStyle = en.elite ? '#ffe77c' : '#ffffff';
+    ctx.shadowBlur=5; ctx.shadowColor='#000';
+    ctx.fillText(role, cx, en.h + 10);
+    ctx.shadowBlur=0;
+  }
+
   function drawEnemy(en) {
     ctx.save();
     ctx.translate(en.x, en.y);
@@ -6596,83 +6958,149 @@
     }
 
     if (en.type === 'boss' && en.dying) {
+      // TELJESEN EGYEDI BOSS-HALÁLOK: nem közös zsugorodó kör.
       const progress = 1 - Math.max(0, en.dyingTimer) / 450;
-      const pulse = 0.55 + Math.abs(Math.sin(frame * 0.25)) * 0.45;
+      const stage1 = Math.min(1, progress / 0.28);                  // sérülés / megtorpanás
+      const stage2 = Math.max(0, Math.min(1, (progress-0.28)/0.48)); // eldőlés / szétesés
+      const stage3 = Math.max(0, Math.min(1, (progress-0.76)/0.24)); // végső széthullás
+      const pulse = 0.55 + Math.abs(Math.sin(frame * 0.24)) * 0.45;
       const model = bossModelOf(en);
+      const visual = bossVisualOf(en);
       const deathPalette = bossDeathPalette(en);
-      ctx.translate(en.w/2, en.h/2);
-      ctx.scale(Math.max(0.16, 1 - progress * 0.78), Math.max(0.16, 1 - progress * 0.78));
-      ctx.translate(-en.w/2, -en.h/2);
-      ctx.shadowBlur = 26;
+      const cx = en.w/2, cy = en.h/2;
+      ctx.shadowBlur = 18 + stage3 * 22;
       ctx.shadowColor = deathPalette[0];
 
-      if (model === 'vortex') {
-        ctx.strokeStyle = deathPalette[0];
-        ctx.lineWidth = 3;
-        for (let i=0; i<4; i++) {
-          ctx.globalAlpha = 0.35 + pulse * 0.4;
-          ctx.beginPath();
-          ctx.arc(en.w/2, en.h/2, 10 + i*10 + progress*28, en.phase + i, en.phase + i + Math.PI*1.45);
-          ctx.stroke();
-        }
-      } else if (model === 'crystal') {
-        ctx.globalAlpha = 0.9;
-        for (let i=0; i<8; i++) {
-          const a = (Math.PI*2/8) * i + frame * 0.04;
-          ctx.fillStyle = deathPalette[i % deathPalette.length];
-          ctx.beginPath();
-          ctx.moveTo(en.w/2, en.h/2);
-          ctx.lineTo(en.w/2 + Math.cos(a) * (18 + progress*34), en.h/2 + Math.sin(a) * (18 + progress*34));
-          ctx.lineTo(en.w/2 + Math.cos(a + 0.18) * (8 + progress*18), en.h/2 + Math.sin(a + 0.18) * (8 + progress*18));
-          ctx.closePath();
-          ctx.fill();
-        }
-      } else if (model === 'fortress') {
-        for (let i=0; i<6; i++) {
-          ctx.fillStyle = deathPalette[i % deathPalette.length];
-          const w = 18 + (i % 3) * 4;
-          const h = 12 + ((i + 1) % 3) * 6;
-          const ox = (i - 2.5) * 18;
-          const oy = (i % 2 === 0 ? -1 : 1) * (6 + progress*16);
-          ctx.fillRect(en.w/2 - w/2 + ox, en.h/2 - h/2 + oy, w, h);
-        }
-      } else if (model === 'seraph') {
-        ctx.globalAlpha = 0.85;
-        ctx.strokeStyle = deathPalette[0];
-        ctx.lineWidth = 3;
-        for (const side of [-1,1]) {
-          ctx.beginPath();
-          ctx.moveTo(en.w/2, en.h/2);
-          ctx.quadraticCurveTo(en.w/2 + side*(22 + progress*12), en.h/2 - (20 + progress*20), en.w/2 + side*(42 + progress*24), en.h/2 + (10 + progress*12));
-          ctx.stroke();
-        }
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath();
-        ctx.arc(en.w/2, en.h/2, 10 + progress*8, 0, Math.PI*2);
-        ctx.fill();
-      } else if (model === 'orban') {
-        const bands = ['#ff4444', '#f6f6f6', '#48d26d'];
-        bands.forEach((col, idx) => {
-          ctx.fillStyle = col;
-          ctx.globalAlpha = 0.45 + pulse * 0.3;
-          ctx.beginPath();
-          ctx.arc(en.w/2, en.h/2, 14 + idx*10 + progress*18, 0, Math.PI*2);
-          ctx.fill();
-        });
-      } else {
-        ctx.globalAlpha = 0.85;
-        ctx.fillStyle = Math.floor(frame/3) % 2 === 0 ? '#ffffff' : deathPalette[0];
-        ctx.beginPath();
-        ctx.arc(en.w/2, en.h/2, Math.max(8, en.w*0.18 + progress*22), 0, Math.PI*2);
-        ctx.fill();
-        for (let i=0; i<6; i++) {
-          const a = (Math.PI*2/6) * i + frame*0.05;
-          ctx.fillStyle = deathPalette[(i+1)%deathPalette.length];
-          ctx.beginPath();
-          ctx.arc(en.w/2 + Math.cos(a)*(14+progress*24), en.h/2 + Math.sin(a)*(14+progress*24), 4 + progress*4, 0, Math.PI*2);
-          ctx.fill();
-        }
+      function spark(x,y,r=5,col=deathPalette[0],alpha=1){
+        ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.restore();
       }
+      function crack(x1,y1,x2,y2,col='#ffffff'){
+        ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.globalAlpha=0.55+stage2*0.35; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo((x1+x2)/2+4,y1+(y2-y1)*0.42); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+      }
+      function drawHead(x,y,r,skin='#e2b18b'){
+        ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(x,y,r,r*1.16,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#2a211d';ctx.beginPath();ctx.arc(x,y-r*0.48,r,Math.PI,Math.PI*2);ctx.fill();
+      }
+
+      if (visual === 'narancsDeputy') {
+        // Narancs Képviselő: meginog, ráborul a pulpitusra, majd az egész oldalra dől.
+        const fall = stage2;
+        ctx.save();
+        ctx.translate(cx, en.h*0.72); ctx.rotate(fall*1.25); ctx.translate(-cx,-en.h*0.72);
+        ctx.fillStyle='#20242d';
+        ctx.beginPath();ctx.moveTo(en.w*0.28,en.h);ctx.lineTo(en.w*0.36,en.h*0.48);ctx.lineTo(en.w*0.64,en.h*0.48);ctx.lineTo(en.w*0.72,en.h);ctx.closePath();ctx.fill();
+        drawHead(cx + stage1*3, en.h*0.30 + fall*9, en.w*0.16);
+        ctx.fillStyle='#ff781f';ctx.beginPath();ctx.moveTo(cx-3,en.h*0.49);ctx.lineTo(cx+3,en.h*0.49);ctx.lineTo(cx+7,en.h*0.85);ctx.lineTo(cx,en.h*0.94);ctx.lineTo(cx-7,en.h*0.85);ctx.closePath();ctx.fill();
+        ctx.restore();
+        ctx.save();ctx.translate(0,stage2*10);ctx.rotate(-stage2*0.08);ctx.fillStyle='#f0f0f0';ctx.fillRect(en.w*0.13,en.h*0.77,en.w*0.74,en.h*0.18);ctx.restore();
+        if(stage2>.35){ crack(en.w*.2,en.h*.80,en.w*.48,en.h*.95); crack(en.w*.78,en.h*.79,en.w*.57,en.h*.95); }
+        spark(cx,en.h*.64,5+stage3*12,'#ff8b2f',0.6+pulse*.35);
+
+      } else if (visual === 'mediaMinister') {
+        // Médiaminiszter: a két kamera/monitor kiszakad, a figura hátraesik.
+        const fall=stage2;
+        for(const side of [-1,1]){
+          ctx.save();
+          ctx.translate(cx + side*en.w*.34, en.h*.60);
+          ctx.rotate(side*(0.25 + fall*1.45));
+          ctx.translate(side*fall*42, -fall*12);
+          ctx.fillStyle='#5c168f';ctx.fillRect(-15,-12,30,24);
+          ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();
+          ctx.restore();
+        }
+        ctx.save();ctx.translate(cx,en.h*.72);ctx.rotate(-fall*1.10);ctx.translate(-cx,-en.h*.72);
+        ctx.fillStyle='#171723';ctx.fillRect(en.w*.27,en.h*.44,en.w*.46,en.h*.49);drawHead(cx,en.h*.31,en.w*.15,'#d9a77f');ctx.restore();
+        ctx.strokeStyle='#c879ff';ctx.lineWidth=3;ctx.globalAlpha=1-stage3*.7;ctx.beginPath();ctx.arc(cx,en.h*.31,en.w*.24,Math.PI*1.02,Math.PI*1.98);ctx.stroke();ctx.globalAlpha=1;
+        for(let i=0;i<4;i++) spark(cx + (i-1.5)*16, en.h*.54 + Math.sin(i)*8, 3+stage3*4, i%2?'#fff':'#c879ff',0.7);
+
+      } else if (visual === 'treasuryMinister') {
+        // Közpénzügyi Miniszter: elejti az aktatáskát, az kinyílik, érmék repülnek szét, majd térdre/oldalra rogy.
+        const fall=stage2;
+        ctx.save();ctx.translate(cx,en.h*.70);ctx.rotate(fall*.92);ctx.translate(-cx,-en.h*.70);
+        ctx.fillStyle='#1c2630';ctx.fillRect(en.w*.27,en.h*.46,en.w*.46,en.h*.49);drawHead(cx,en.h*.30,en.w*.15,'#e0ad86');ctx.restore();
+        ctx.save();
+        ctx.translate(cx, en.h*.78 + fall*30);ctx.rotate(-.16 - fall*.55);
+        ctx.fillStyle='#d8b52d';ctx.fillRect(-27,-10,54,24);ctx.strokeStyle='#fff1a8';ctx.strokeRect(-27,-10,54,24);ctx.fillStyle='#fff1a8';ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.fillText('Ft',0,9);ctx.restore();
+        const coinP=Math.max(0,(progress-.18)/.82);
+        for(let i=0;i<12;i++){
+          const a=-Math.PI*.9 + i*(Math.PI*1.8/11);
+          const dist=coinP*(28+(i%4)*11);
+          spark(cx+Math.cos(a)*dist,en.h*.72+Math.sin(a)*dist+coinP*24,4,'#ffe66c',1-stage3*.35);
+        }
+
+      } else if (visual === 'foispan') {
+        // Vármegyei Főispán: a négy torony egymás után bedől, a központi kapu összeomlik.
+        const collapse=stage2;
+        const towers=[.10,.34,.66,.90];
+        towers.forEach((px,i)=>{
+          const local=Math.max(0,Math.min(1,(collapse*1.45)-i*.12));
+          ctx.save();ctx.translate(en.w*px,en.h*.56);ctx.rotate((i<2?1:-1)*local*(.55+i*.10));ctx.translate(-en.w*px,-en.h*.56);
+          ctx.fillStyle=i%2?'#8c2b35':'#6f2029';ctx.fillRect(en.w*px-8,en.h*.17,16,en.h*.54);ctx.restore();
+        });
+        ctx.save();ctx.translate(0,collapse*24);ctx.scale(1,Math.max(.18,1-collapse*.78));ctx.fillStyle='#5b1720';ctx.fillRect(en.w*.14,en.h*.37,en.w*.72,en.h*.55);ctx.restore();
+        drawHead(cx,en.h*.43+collapse*22,en.w*.12,'#f0c29d');
+        if(collapse>.25){for(let i=0;i<6;i++) crack(en.w*.18+i*13,en.h*.44,en.w*.28+i*12,en.h*.85,'#ffd8a8');}
+        spark(cx,en.h*.64,6+stage3*14,'#ffb347',.75);
+
+      } else if (visual === 'propaganda') {
+        // Propaganda Államtitkár: a két megafon leszakad és ellenkező irányba repül, a központi alak hanyatt esik.
+        const fall=stage2;
+        for(const side of [-1,1]){
+          ctx.save();ctx.translate(cx+side*38,en.h*.52);ctx.translate(side*fall*55,-fall*18);ctx.rotate(side*(.4+fall*1.8));
+          ctx.fillStyle='#6fb7ff';ctx.beginPath();ctx.moveTo(-5,-8);ctx.lineTo(side*28,-18);ctx.lineTo(side*28,18);ctx.closePath();ctx.fill();ctx.restore();
+        }
+        ctx.save();ctx.translate(cx,en.h*.72);ctx.rotate(fall*1.32);ctx.translate(-cx,-en.h*.72);
+        ctx.fillStyle='#13233c';ctx.fillRect(en.w*.31,en.h*.44,en.w*.38,en.h*.49);drawHead(cx,en.h*.30,en.w*.14,'#dfad86');ctx.restore();
+        ctx.strokeStyle='#bde1ff';ctx.lineWidth=2;ctx.globalAlpha=Math.max(0,1-stage2);
+        for(let r=0;r<3;r++){ctx.beginPath();ctx.arc(cx,en.h*.55,24+r*12,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}ctx.globalAlpha=1;
+
+      } else if (visual === 'partyLeader') {
+        // Pártelnök Vezér: a mikrofonok eldőlnek, az emelvény előrebukik, a figura eltűnik mögötte.
+        const fall=stage2;
+        ctx.save();ctx.translate(cx,en.h*.82);ctx.rotate(-fall*.95);ctx.translate(-cx,-en.h*.82);
+        ctx.fillStyle='#1e232b';ctx.fillRect(en.w*.18,en.h*.52,en.w*.64,en.h*.44);
+        ctx.fillStyle='#ef7d22';ctx.fillRect(en.w*.45,en.h*.54,en.w*.10,en.h*.31);
+        drawHead(cx,en.h*.30+fall*18,en.w*.16,'#e2b18b');
+        ctx.restore();
+        ctx.strokeStyle='#ddd';ctx.lineWidth=2;
+        [0.34,0.5,0.66].forEach((px,i)=>{ctx.save();ctx.translate(en.w*px,en.h*.72);ctx.rotate((i-1)*.25 + fall*(i===1?.65:(i===0?-1.0:1.0)));ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-20);ctx.stroke();ctx.restore();});
+        const bands=['#ce2939','#f5f5f5','#477050'];
+        bands.forEach((col,i)=>spark(en.w*(.20+i*.30),en.h*.82+stage3*20,6+stage3*3,col,1-stage3*.25));
+
+      } else if (visual === 'easternAlliance') {
+        // Keleti Szövetséges: előbb elveszíti a váll-lapokat/csillagot, majd forogva lezuhan.
+        const fall=stage2;
+        ctx.save();ctx.translate(cx,cy);ctx.translate(fall*26,fall*95);ctx.rotate(fall*2.15);ctx.translate(-cx,-cy);
+        ctx.fillStyle='#18233d';ctx.beginPath();ctx.moveTo(en.w*.18,en.h);ctx.lineTo(en.w*.30,en.h*.42);ctx.lineTo(en.w*.70,en.h*.42);ctx.lineTo(en.w*.82,en.h);ctx.closePath();ctx.fill();
+        drawHead(cx,en.h*.28,en.w*.15,'#d8ab85');
+        ctx.restore();
+        for(const side of [-1,1]){ctx.save();ctx.translate(cx+side*34,en.h*.50);ctx.translate(side*fall*54,-fall*26);ctx.rotate(side*fall*1.8);ctx.fillStyle='#9cbcff';ctx.fillRect(-12,-4,24,8);ctx.restore();}
+        ctx.save();ctx.translate(cx,en.h*.76);ctx.translate(0,stage2*55);ctx.rotate(stage2*2.8);ctx.fillStyle='#dce8ff';ctx.font='bold 28px serif';ctx.textAlign='center';ctx.fillText('★',0,0);ctx.restore();
+        if(stage3>.15){for(let i=0;i<7;i++) spark(cx+Math.cos(i)*stage3*48,cy+Math.sin(i*1.7)*stage3*42,4+stage3*5,i%2?deathPalette[0]:'#fff',.8);}
+
+      } else if (model === 'vortex') {
+        // Tartalék régi Örvénylő: beszippantja saját részeit, majd szétszakad.
+        ctx.strokeStyle=deathPalette[0];ctx.lineWidth=3;
+        for(let i=0;i<5;i++){ctx.globalAlpha=.25+pulse*.45;ctx.beginPath();ctx.arc(cx,cy,12+i*11-stage2*i*2,en.phase+i+stage2*4,en.phase+i+Math.PI*1.55+stage2*4);ctx.stroke();}
+        spark(cx,cy,8+stage3*18,'#fff',.8);
+      } else if (model === 'crystal') {
+        // Tartalék kristályboss: valódi szilánkokra törik.
+        for(let i=0;i<10;i++){const a=Math.PI*2*i/10;const dist=stage2*(24+(i%4)*12);ctx.save();ctx.translate(cx+Math.cos(a)*dist,cy+Math.sin(a)*dist);ctx.rotate(a+stage2*2);ctx.fillStyle=deathPalette[i%3];ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,8);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();}
+      } else if (model === 'fortress') {
+        // Tartalék erőd: blokkokra roppan.
+        for(let i=0;i<8;i++){const col=i%4,row=(i/4)|0;ctx.save();ctx.translate(col*en.w/4+en.w/8,row*en.h/2+en.h/4);ctx.translate((col-1.5)*stage2*18,(row?1:-1)*stage2*22);ctx.rotate((col-1.5)*stage2*.25);ctx.fillStyle=deathPalette[i%3];ctx.fillRect(-en.w/9,-en.h/8,en.w/4.8,en.h/3.2);ctx.restore();}
+      } else if (model === 'seraph') {
+        // Tartalék Szeráf: szárnyak leválnak, mag lezuhan.
+        for(const side of [-1,1]){ctx.save();ctx.translate(cx+side*20,cy);ctx.translate(side*stage2*54,-stage2*16);ctx.rotate(side*stage2*1.15);ctx.strokeStyle=deathPalette[0];ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*38,-18);ctx.lineTo(side*48,24);ctx.stroke();ctx.restore();}
+        spark(cx,cy+stage2*38,11+stage3*12,'#fff',.9);
+      } else {
+        // Tartalék Pusztító: oldalra fordulva lezuhan és darabokat veszít.
+        ctx.save();ctx.translate(cx,cy);ctx.translate(stage2*24,stage2*72);ctx.rotate(stage2*1.45);ctx.translate(-cx,-cy);ctx.fillStyle=deathPalette[0];ctx.beginPath();ctx.moveTo(en.w*.1,en.h*.25);ctx.lineTo(cx,0);ctx.lineTo(en.w*.9,en.h*.25);ctx.lineTo(en.w*.75,en.h);ctx.lineTo(en.w*.25,en.h);ctx.closePath();ctx.fill();ctx.restore();
+        for(let i=0;i<5;i++) spark(cx+(i-2)*stage2*18,cy+(i%2?1:-1)*stage2*20,4+stage3*4,deathPalette[i%3],.75);
+      }
+
+      // Végső fehér villanás csak a legutolsó pillanatokban, nem maga az egész animáció.
+      if(stage3>0){ctx.save();ctx.globalAlpha=stage3*0.55;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,8+stage3*30,0,Math.PI*2);ctx.fill();ctx.restore();}
       ctx.globalAlpha = 1;
       ctx.restore();
       return;
@@ -6692,10 +7120,90 @@
       ctx.globalAlpha = 0.75 + pulse * 0.25;
     }
 
+    if (en.type !== 'boss') {
+      drawPoliticianEnemy(en, c1, c2);
+      if (en.maxHp > 1) {
+        ctx.shadowBlur = 0;
+        if (en.elite) {
+          ctx.fillStyle = '#ffd95a';
+          ctx.font = 'bold 8px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText('ELITE', en.w/2, -11);
+        }
+        ctx.fillStyle = '#000';
+        ctx.fillRect(0, -8, en.w, 4);
+        ctx.fillStyle = '#0f0';
+        ctx.fillRect(0, -8, en.w * (en.hp/en.maxHp), 4);
+      }
+      ctx.restore();
+      return;
+    }
+
     if (en.type === 'boss') {
       const pat = en.archetype ? en.archetype.pattern : 'fan';
       const model = en.archetype ? (en.archetype.model || pat) : 'destroyer';
-      if (model === 'fortress') {
+      const visual = en.archetype ? (en.archetype.visual || model) : model;
+      if (visual === 'narancsDeputy') {
+        // Narancs Képviselő: öltönyös politikus + parlamenti pulpitus + narancs nyakkendő.
+        ctx.fillStyle = c2;
+        ctx.fillRect(en.w*0.12, en.h*0.50, en.w*0.76, en.h*0.44);
+        ctx.fillStyle = '#20242d';
+        ctx.beginPath(); ctx.moveTo(en.w*0.22,en.h); ctx.lineTo(en.w*0.34,en.h*0.48); ctx.lineTo(en.w*0.66,en.h*0.48); ctx.lineTo(en.w*0.78,en.h); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#e4b58f';
+        ctx.beginPath(); ctx.ellipse(en.w*0.5,en.h*0.31,en.w*0.18,en.h*0.23,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#ff781f';
+        ctx.beginPath(); ctx.moveTo(en.w*0.48,en.h*0.50); ctx.lineTo(en.w*0.52,en.h*0.50); ctx.lineTo(en.w*0.57,en.h*0.88); ctx.lineTo(en.w*0.50,en.h*0.98); ctx.lineTo(en.w*0.43,en.h*0.88); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#f0f0f0'; ctx.fillRect(en.w*0.16,en.h*0.78,en.w*0.68,en.h*0.16);
+        ctx.fillStyle = '#d86a19'; ctx.font='bold 12px monospace'; ctx.textAlign='center'; ctx.fillText('N',en.w/2,en.h*0.90);
+      } else if (visual === 'mediaMinister') {
+        // Médiaminiszter: stúdiókamera, headset és két oldalsó képernyő.
+        ctx.fillStyle = '#171723'; ctx.fillRect(en.w*0.20,en.h*0.42,en.w*0.60,en.h*0.52);
+        ctx.fillStyle = '#d9a77f'; ctx.beginPath(); ctx.ellipse(en.w*0.5,en.h*0.32,en.w*0.17,en.h*0.22,0,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#c879ff'; ctx.lineWidth=4; ctx.beginPath(); ctx.arc(en.w*0.5,en.h*0.31,en.w*0.24,Math.PI*1.02,Math.PI*1.98); ctx.stroke();
+        ctx.fillStyle='#5c168f'; ctx.fillRect(en.w*0.03,en.h*0.48,en.w*0.23,en.h*0.28); ctx.fillRect(en.w*0.74,en.h*0.48,en.w*0.23,en.h*0.28);
+        ctx.fillStyle='#ffffff'; ctx.beginPath(); ctx.arc(en.w*0.145,en.h*0.62,8,0,Math.PI*2); ctx.arc(en.w*0.855,en.h*0.62,8,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#ffffff'; ctx.lineWidth=2; ctx.beginPath(); ctx.moveTo(en.w*0.62,en.h*0.36); ctx.lineTo(en.w*0.78,en.h*0.43); ctx.stroke();
+      } else if (visual === 'treasuryMinister') {
+        // Közpénzügyi Miniszter: arany aktatáska, pénzérme pajzsok és szemüveg.
+        ctx.fillStyle='#1c2630'; ctx.fillRect(en.w*0.22,en.h*0.46,en.w*0.56,en.h*0.50);
+        ctx.fillStyle='#e0ad86'; ctx.beginPath(); ctx.ellipse(en.w/2,en.h*0.30,en.w*0.17,en.h*0.22,0,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle='#222'; ctx.lineWidth=2; ctx.strokeRect(en.w*0.39,en.h*0.27,12,8); ctx.strokeRect(en.w*0.52,en.h*0.27,12,8); ctx.beginPath(); ctx.moveTo(en.w*0.48,en.h*0.31); ctx.lineTo(en.w*0.52,en.h*0.31); ctx.stroke();
+        ctx.fillStyle='#d8b52d'; ctx.fillRect(en.w*0.30,en.h*0.66,en.w*0.40,en.h*0.27); ctx.strokeStyle='#fff1a8'; ctx.strokeRect(en.w*0.30,en.h*0.66,en.w*0.40,en.h*0.27);
+        ctx.fillStyle='#fff1a8'; ctx.font='bold 18px monospace'; ctx.textAlign='center'; ctx.fillText('Ft',en.w/2,en.h*0.87);
+        [0.12,0.88].forEach(px=>{ctx.beginPath();ctx.arc(en.w*px,en.h*0.66,10,0,Math.PI*2);ctx.fill();});
+      } else if (visual === 'foispan') {
+        // Vármegyei Főispán: várkapu, tornyok és központi hivatalnoki portré.
+        ctx.fillStyle='#5b1720'; ctx.fillRect(en.w*0.12,en.h*0.34,en.w*0.76,en.h*0.61);
+        ctx.fillStyle='#8c2b35'; [0.10,0.34,0.66,0.90].forEach(px=>ctx.fillRect(en.w*px-8,en.h*0.16,16,en.h*0.44));
+        ctx.fillStyle='#f0c29d'; ctx.beginPath(); ctx.ellipse(en.w/2,en.h*0.43,en.w*0.14,en.h*0.19,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#321015'; ctx.beginPath(); ctx.arc(en.w/2,en.h*0.36,en.w*0.14,Math.PI,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#251015'; ctx.fillRect(en.w*0.42,en.h*0.66,en.w*0.16,en.h*0.29);
+        ctx.strokeStyle='#ffd8a8';ctx.lineWidth=2;ctx.strokeRect(en.w*0.08,en.h*0.12,en.w*0.84,en.h*0.83);
+      } else if (visual === 'propaganda') {
+        // Propaganda Államtitkár: központi alak + két óriási megafon és rádióhullámok.
+        ctx.fillStyle='#13233c'; ctx.fillRect(en.w*0.28,en.h*0.44,en.w*0.44,en.h*0.50);
+        ctx.fillStyle='#dfad86'; ctx.beginPath();ctx.ellipse(en.w/2,en.h*0.30,en.w*0.15,en.h*0.20,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#6fb7ff';
+        for (const side of [-1,1]) { const mx=en.w/2+side*38; ctx.beginPath(); ctx.moveTo(mx,en.h*0.47);ctx.lineTo(mx+side*26,en.h*0.34);ctx.lineTo(mx+side*26,en.h*0.70);ctx.closePath();ctx.fill(); }
+        ctx.strokeStyle='#bde1ff';ctx.lineWidth=2;
+        for(let r=0;r<3;r++){ctx.beginPath();ctx.arc(en.w/2,en.h*0.55,24+r*12,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}
+      } else if (visual === 'partyLeader') {
+        // Pártelnök Vezér: emelvény, zászlósávok, három mikrofon és központi portré.
+        ctx.fillStyle='#1e232b'; ctx.fillRect(en.w*0.18,en.h*0.48,en.w*0.64,en.h*0.48);
+        ctx.fillStyle='#e2b18b'; ctx.beginPath();ctx.ellipse(en.w/2,en.h*0.29,en.w*0.18,en.h*0.22,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#2b211c';ctx.beginPath();ctx.arc(en.w/2,en.h*0.22,en.w*0.18,Math.PI,Math.PI*2);ctx.fill();
+        const bands=[['#ce2939',0.20],['#f5f5f5',0.50],['#477050',0.80]];
+        bands.forEach(([col,px])=>{ctx.fillStyle=col;ctx.beginPath();ctx.arc(en.w*px,en.h*0.80,7,0,Math.PI*2);ctx.fill();});
+        ctx.fillStyle='#ef7d22';ctx.fillRect(en.w*0.45,en.h*0.50,en.w*0.10,en.h*0.34);
+        ctx.strokeStyle='#ddd';ctx.lineWidth=2;[0.34,0.5,0.66].forEach(px=>{ctx.beginPath();ctx.moveTo(en.w*px,en.h*0.72);ctx.lineTo(en.w*px,en.h*0.52);ctx.stroke();});
+      } else if (visual === 'easternAlliance') {
+        // Keleti Szövetséges: hidegkék katonai kabát, váll-lapok és nagy csillag-embléma.
+        ctx.fillStyle='#18233d';ctx.beginPath();ctx.moveTo(en.w*0.18,en.h);ctx.lineTo(en.w*0.30,en.h*0.42);ctx.lineTo(en.w*0.70,en.h*0.42);ctx.lineTo(en.w*0.82,en.h);ctx.closePath();ctx.fill();
+        ctx.fillStyle='#d8ab85';ctx.beginPath();ctx.ellipse(en.w/2,en.h*0.28,en.w*0.17,en.h*0.21,0,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='#202842';ctx.fillRect(en.w*0.32,en.h*0.08,en.w*0.36,en.h*0.12);ctx.fillRect(en.w*0.40,en.h*0.02,en.w*0.20,en.h*0.10);
+        ctx.fillStyle='#9cbcff';ctx.fillRect(en.w*0.18,en.h*0.48,en.w*0.20,en.h*0.08);ctx.fillRect(en.w*0.62,en.h*0.48,en.w*0.20,en.h*0.08);
+        ctx.fillStyle='#dce8ff';ctx.font='bold 28px serif';ctx.textAlign='center';ctx.fillText('★',en.w/2,en.h*0.84);
+      } else if (model === 'fortress') {
         ctx.beginPath();
         ctx.moveTo(en.w*0.12, en.h*0.18);
         ctx.lineTo(en.w*0.34, 0);
@@ -6737,7 +7245,7 @@
         ctx.fillStyle = '#d9f0ff';
         ctx.beginPath(); ctx.arc(en.w/2,en.h*0.45,6,0,Math.PI*2); ctx.fill();
       } else if (pat === 'orban') {
-        // Orbán Viktor - stilizált sci-fi boss, nem fotórealisztikus ábrázolás.
+        // Pártelnök Vezér - kitalált politikai szatíra boss.
         ctx.beginPath();
         ctx.moveTo(en.w*0.08, en.h*0.25);
         ctx.lineTo(en.w*0.32, en.h*0.08);
@@ -7072,26 +7580,27 @@
   function draw() {
     ctx.clearRect(0,0,canvas.width, canvas.height);
 
-    // nebula texture layer
-    for (const n of nebulae) {
-      const g = ctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r);
-      g.addColorStop(0, `hsla(${n.hue}, 80%, 50%, 0.10)`);
-      g.addColorStop(1, 'hsla(0,0%,0%,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(n.x, n.y, n.r, 0, Math.PI*2);
-      ctx.fill();
-    }
+    // FUN BUILD: a teljes játéktér egy nagy magyar trikolór.
+    const third = canvas.height / 3;
+    ctx.fillStyle = '#ce2939';
+    ctx.fillRect(0, 0, canvas.width, third);
+    ctx.fillStyle = '#f5f5f5';
+    ctx.fillRect(0, third, canvas.width, third);
+    ctx.fillStyle = '#477050';
+    ctx.fillRect(0, third * 2, canvas.width, canvas.height - third * 2);
 
-    // stars
-    ctx.fillStyle = '#ffffff';
-    for (const s of stars) {
-      ctx.globalAlpha = 0.6;
-      ctx.beginPath();
-      ctx.arc(s.x, s.y, s.r, 0, Math.PI*2);
-      ctx.fill();
+    // Finom sötétítés és scanline, hogy a lövedékek minden sávon jól látszódjanak.
+    const flagShade = ctx.createLinearGradient(0, 0, 0, canvas.height);
+    flagShade.addColorStop(0, 'rgba(0,0,0,0.08)');
+    flagShade.addColorStop(0.5, 'rgba(0,0,0,0.16)');
+    flagShade.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = flagShade;
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.strokeStyle = 'rgba(0,0,0,0.05)';
+    ctx.lineWidth = 1;
+    for (let y=0; y<canvas.height; y+=6) {
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(canvas.width,y); ctx.stroke();
     }
-    ctx.globalAlpha = 1;
 
     // edge spikes (wave 10+): visible hazard strips so players can't camp at the borders
     if (wave >= 10 && state === 'playing') {
@@ -7195,12 +7704,37 @@
       ctx.shadowBlur = 14;
       ctx.shadowColor = '#00ffff';
       ctx.font = 'bold 26px monospace';
-      const label = wave === 50
-        ? '⚠ 50. HULLÁM – ORBÁN VIKTOR ⚠'
-        : ((wave % 10 === 0) ? ('⚠ BOSS HULLÁM - ' + currentSector + '. SZEKTOR ⚠') : (currentSector + '. SZEKTOR'));
+      const label = wave === 100
+        ? '☠ 100. HULLÁM – KELETI SZÖVETSÉGES // FŐBOSS ☠'
+        : (wave === 50
+          ? '⚠ 50. HULLÁM – NARANCSVEZÉR ⚠'
+          : ((wave % 10 === 0) ? ('⚠ BOSS HULLÁM - ' + currentSector + '. SZEKTOR ⚠') : (currentSector + '. SZEKTOR')));
       ctx.fillText(label, canvas.width/2, 90);
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
+    }
+
+    if (satireQuipLife > 0 && state === 'playing') {
+      const alpha = Math.min(1, satireQuipLife / 30, (260 - satireQuipLife) / 24 + 0.01);
+      const boxW = Math.min(canvas.width - 34, 560);
+      const boxX = canvas.width/2 - boxW/2;
+      const boxY = canvas.height - (isMobile ? 238 : 118);
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+      ctx.fillStyle = 'rgba(8,8,10,0.82)';
+      ctx.strokeStyle = '#ff8b2d';
+      ctx.lineWidth = 2;
+      ctx.fillRect(boxX, boxY, boxW, 56);
+      ctx.strokeRect(boxX, boxY, boxW, 56);
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffb257';
+      ctx.font = 'bold 10px monospace';
+      ctx.fillText('SZATÍRA – ORBÁN VITYA', canvas.width/2, boxY + 16);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 12px monospace';
+      const shown = satireQuipText.length > 74 ? satireQuipText.slice(0,71) + '…' : satireQuipText;
+      ctx.fillText('„' + shown + '”', canvas.width/2, boxY + 39);
+      ctx.restore();
     }
 
     for (const p of powerups) {
@@ -7229,22 +7763,43 @@
     if (state === 'gameover') {
       ctx.fillStyle = 'rgba(0,0,10,0.7)';
       ctx.fillRect(0,0,canvas.width, canvas.height);
-      ctx.fillStyle = '#ff5555';
+      ctx.fillStyle = funVictory ? '#ffffff' : '#ff5555';
       ctx.textAlign = 'center';
       ctx.font = 'bold 48px monospace';
       ctx.shadowBlur = 20;
-      ctx.shadowColor = '#ff0000';
-      ctx.fillText('JÁTÉK VÉGE', canvas.width/2, canvas.height/2 - 20);
-      ctx.font = '22px monospace';
+      ctx.shadowColor = funVictory ? '#44cc66' : '#ff0000';
+      ctx.fillText(funVictory ? 'MÉG NINCS BEFEJEZVE' : 'JÁTÉK VÉGE', canvas.width/2, canvas.height/2 - 20);
       ctx.fillStyle = '#7fffd4';
       ctx.shadowColor = '#00ffff';
-      ctx.fillText('Pontszám: ' + score + '   Hullám: ' + wave + '   Rekordhullám: ' + playerBestWave(), canvas.width/2, canvas.height/2 + 20);
-      ctx.font = '13px monospace';
-      ctx.fillStyle = '#78ffb3';
-      ctx.fillText('Pilótaszint: ' + retention.level + '   •   Napi küldetések és jutalmak a főmenü Pilóta Központjában', canvas.width/2, canvas.height/2 + 45);
+      if (funVictory) {
+        ctx.font = 'bold 18px monospace';
+        ctx.fillText('A 100. HULLÁM ELKÉSZÜLT', canvas.width/2, canvas.height/2 + 18);
+        ctx.font = '14px monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillText('A TÖRTÉNET FOLYTATÁSA FEJLESZTÉS ALATT', canvas.width/2, canvas.height/2 + 43);
+        ctx.font = '13px monospace';
+        ctx.fillStyle = '#7fffd4';
+        ctx.fillText('Pontszám: ' + score + '   •   Rekordhullám: ' + playerBestWave(), canvas.width/2, canvas.height/2 + 68);
+        ctx.fillStyle = '#78ffb3';
+        ctx.fillText('Kampányszint: ' + retention.level + '   •   Jutalmak a főmenü Jutalom részében', canvas.width/2, canvas.height/2 + 91);
+      } else {
+        ctx.font = '22px monospace';
+        ctx.fillText('Pontszám: ' + score + '   Hullám: ' + wave + '   Rekordhullám: ' + playerBestWave(), canvas.width/2, canvas.height/2 + 20);
+        ctx.font = '13px monospace';
+        ctx.fillStyle = '#78ffb3';
+        ctx.fillText('Kampányszint: ' + retention.level + '   •   Napi vállalások és jutalmak a főmenü Jutalom menüjében', canvas.width/2, canvas.height/2 + 45);
+      }
+      if (!funVictory && lastDeathQuote) {
+        ctx.font = 'bold 13px monospace';
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '12px monospace';
+        ctx.fillStyle = '#d8e8ff';
+        const shownQuote = lastDeathQuote.length > 82 ? lastDeathQuote.slice(0,79) + '…' : lastDeathQuote;
+        ctx.fillText('„' + shownQuote + '”', canvas.width/2, canvas.height/2 + 82);
+      }
       ctx.font = '16px monospace';
       ctx.fillStyle = '#ccc';
-      ctx.fillText(isMobile ? 'Nyomj rá a kijelzőre az újrakezdéshez' : 'Nyomj SZÓKÖZT az újrakezdéshez', canvas.width/2, canvas.height/2 + 72);
+      ctx.fillText(isMobile ? 'Nyomj rá a kijelzőre az újrakezdéshez' : 'Nyomj SZÓKÖZT az újrakezdéshez', canvas.width/2, canvas.height/2 + (funVictory ? 126 : 124));
       ctx.shadowBlur = 0;
     }
 
@@ -7361,15 +7916,15 @@
   }
   idleLoop();
 
-  // start menu music on first user interaction
+  // Első interakció csak feloldja a hangmotort; a FUN build menüjében nincs régi chiptune.
   window.addEventListener('pointerdown', function once() {
     unlockAudio();
-    if (state === 'menu') startMusic('menu');
     window.removeEventListener('pointerdown', once);
   }, { once: true });
 
 })();
 </script>
 
+<!-- FUN BUILD: normál menetben a felhasználó által megadott YouTube-videó beágyazott lejátszója fut; bossnál közkincs magyar Himnusz-felvétel. -->
 </body>
 </html>
