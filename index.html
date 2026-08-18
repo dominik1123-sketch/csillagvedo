@@ -120,13 +120,13 @@
   /* ================= MENU UTILITIES + UPGRADE HANGAR ================= */
   #menuUtilityBar {
     display: grid;
-    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.78fr) minmax(0, 0.78fr);
+    grid-template-columns: minmax(0, 1.15fr) repeat(3, minmax(0, 0.82fr));
     gap: 10px;
     width: min(720px, 100%);
     margin: 0 0 12px;
     transform: translateZ(28px);
   }
-  #shopBtn, #muteBtn, #settingsBtn {
+  #shopBtn, #missionsBtn, #muteBtn, #settingsBtn {
     position: relative;
     inset: auto;
     z-index: auto;
@@ -144,14 +144,14 @@
     overflow: hidden;
     transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
   }
-  #shopBtn::before, #muteBtn::before, #settingsBtn::before {
+  #shopBtn::before, #missionsBtn::before, #muteBtn::before, #settingsBtn::before {
     content: '';
     position: absolute;
     inset: 0;
     pointer-events: none;
     background: linear-gradient(115deg, rgba(255,255,255,0.08), transparent 35%, transparent 72%, rgba(255,255,255,0.04));
   }
-  #shopBtn:hover, #muteBtn:hover, #settingsBtn:hover { transform: translateY(-2px); }
+  #shopBtn:hover, #missionsBtn:hover, #muteBtn:hover, #settingsBtn:hover { transform: translateY(-2px); }
   #shopBtn {
     border: 1px solid rgba(255,215,90,0.48);
     color: #fff0a5;
@@ -159,6 +159,13 @@
     box-shadow: inset 0 0 24px rgba(255,202,43,0.05), 0 8px 24px rgba(0,0,0,0.22);
   }
   #shopBtn:hover { border-color: rgba(255,225,115,0.86); box-shadow: 0 0 24px rgba(255,199,45,0.14); }
+  #missionsBtn {
+    border: 1px solid rgba(90,255,170,0.42);
+    color: #caffdf;
+    background: linear-gradient(110deg, rgba(10,70,48,0.50), rgba(5,26,28,0.72));
+    box-shadow: inset 0 0 24px rgba(80,255,170,0.05), 0 8px 24px rgba(0,0,0,0.22);
+  }
+  #missionsBtn:hover { border-color: rgba(120,255,190,0.82); box-shadow: 0 0 24px rgba(70,255,170,0.14); }
   #muteBtn {
     border: 1px solid rgba(116,255,241,0.34);
     color: #cffffa;
@@ -190,9 +197,84 @@
   #menuShopCoinLabel { margin-left: auto; color: #ffd96a; font-size: 11px; font-weight: bold; white-space: nowrap; }
   #muteStatusLabel { margin-left: auto; color: #74fff1; font-size: 9px; letter-spacing: 1px; white-space: nowrap; }
   #settingsStatusLabel { margin-left: auto; color: #cdb6ff; font-size: 9px; letter-spacing: 1px; white-space: nowrap; }
+  #missionsStatusLabel { margin-left: auto; color: #78ffb3; font-size: 9px; font-weight: bold; letter-spacing: 0.7px; white-space: nowrap; }
   #muteBtn.isMuted { border-color: rgba(255,100,125,0.42); color: #ffc0ca; background: linear-gradient(110deg, rgba(65,12,25,0.52), rgba(28,8,18,0.72)); }
   #muteBtn.isMuted #muteStatusLabel { color: #ff8ba0; }
 
+  /* ================= PILÓTA KÖZPONT / RETENTION ================= */
+  #missionsOverlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 92;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    box-sizing: border-box;
+    background:
+      radial-gradient(circle at 18% 18%, rgba(75,255,170,0.10), transparent 28%),
+      radial-gradient(circle at 82% 82%, rgba(80,160,255,0.10), transparent 30%),
+      rgba(0,3,13,0.95);
+    backdrop-filter: blur(18px);
+    overflow-y: auto;
+  }
+  .missionsBox {
+    width: min(980px, calc(100vw - 38px));
+    max-height: min(820px, calc(100vh - 38px));
+    overflow-y: auto;
+    box-sizing: border-box;
+    padding: clamp(20px, 3vw, 32px);
+    border: 1px solid rgba(105,255,183,0.42);
+    border-radius: 22px 7px 22px 7px;
+    color: #dcfff0;
+    background: linear-gradient(145deg, rgba(5,25,28,0.98), rgba(7,11,30,0.98));
+    box-shadow: 0 32px 90px rgba(0,0,0,0.68), 0 0 34px rgba(80,255,170,0.10);
+  }
+  .missionsHeader { display:flex; align-items:flex-start; justify-content:space-between; gap:18px; padding-bottom:16px; border-bottom:1px solid rgba(105,255,183,0.14); }
+  .missionsKicker { color:#65ffad; font-size:9px; letter-spacing:1.8px; font-weight:bold; }
+  .missionsHeader h2 { margin:7px 0 5px; font-size:clamp(24px,4vw,38px); letter-spacing:1px; }
+  .missionsHeader p { margin:0; color:#7894a3; font-size:11px; line-height:1.55; }
+  #missionsCloseBtn { width:40px; height:40px; margin:0; padding:0; border:1px solid rgba(105,255,183,0.34); border-radius:10px; background:rgba(0,18,26,0.78); color:#caffdf; font:bold 18px/1 monospace; }
+  .pilotLevelCard { margin-top:16px; padding:16px; border:1px solid rgba(115,203,255,0.20); border-radius:7px 18px 7px 18px; background:linear-gradient(110deg, rgba(10,38,52,0.62), rgba(17,13,43,0.62)); }
+  .pilotLevelTop { display:flex; justify-content:space-between; align-items:flex-end; gap:12px; }
+  .pilotLevelTop strong { font-size:18px; color:#cffff8; }
+  .pilotLevelTop span { color:#86a2b7; font-size:10px; }
+  .pilotXpTrack { height:10px; margin-top:10px; overflow:hidden; border-radius:999px; border:1px solid rgba(110,255,190,0.18); background:rgba(0,0,0,0.42); }
+  #pilotXpFill { display:block; width:0%; height:100%; background:linear-gradient(90deg,#4dffad,#54caff,#b26bff); box-shadow:0 0 16px rgba(80,255,180,0.35); transition:width .25s ease; }
+  .pilotStats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:11px; }
+  .pilotStat { padding:9px; border:1px solid rgba(255,255,255,0.07); background:rgba(255,255,255,0.025); border-radius:8px; text-align:center; }
+  .pilotStat span { display:block; color:#668197; font-size:8px; letter-spacing:1px; }
+  .pilotStat strong { display:block; margin-top:4px; color:#e4fffa; font-size:15px; }
+  .retentionGrid { display:grid; grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr); gap:14px; margin-top:14px; }
+  .retentionPanel { padding:15px; border:1px solid rgba(255,255,255,0.09); border-radius:9px 18px 9px 18px; background:rgba(3,12,24,0.66); }
+  .retentionPanel h3 { margin:0 0 5px; color:#dffff7; font-size:13px; letter-spacing:1px; }
+  .retentionPanelLead { margin:0 0 12px; color:#6f879a; font-size:9px; line-height:1.5; }
+  .dailyRewardCard { display:flex; align-items:center; gap:12px; padding:13px; border:1px solid rgba(255,210,80,0.20); border-radius:8px 16px 8px 16px; background:linear-gradient(110deg,rgba(74,49,0,.32),rgba(21,17,4,.50)); }
+  .dailyRewardIcon { font-size:30px; }
+  .dailyRewardText { min-width:0; flex:1; }
+  .dailyRewardText strong { display:block; color:#ffe89a; font-size:13px; }
+  .dailyRewardText small { display:block; margin-top:3px; color:#8f7f59; font-size:8px; line-height:1.4; }
+  #dailyClaimBtn, .missionClaimBtn, .achievementClaimBtn { margin:0; padding:8px 10px; min-width:88px; border-radius:8px 3px 8px 3px; font:700 9px 'Courier New',monospace; letter-spacing:.7px; }
+  #dailyClaimBtn:disabled, .missionClaimBtn:disabled, .achievementClaimBtn:disabled { opacity:.42; cursor:default; transform:none; }
+  .missionRow, .achievementRow { margin-top:8px; padding:11px; border:1px solid rgba(255,255,255,0.07); border-radius:8px; background:rgba(255,255,255,0.025); }
+  .missionTop, .achievementTop { display:flex; justify-content:space-between; gap:10px; align-items:center; }
+  .missionTitle, .achievementTitle { color:#d8fff0; font-size:10px; font-weight:bold; }
+  .missionReward, .achievementReward { color:#ffd76a; font-size:8px; white-space:nowrap; }
+  .missionDesc, .achievementDesc { margin-top:4px; color:#71889b; font-size:8px; line-height:1.45; }
+  .missionBottom, .achievementBottom { display:grid; grid-template-columns:1fr auto; align-items:center; gap:9px; margin-top:8px; }
+  .missionProgressTrack { height:7px; overflow:hidden; border-radius:999px; background:rgba(0,0,0,.42); border:1px solid rgba(255,255,255,.06); }
+  .missionProgressTrack i { display:block; height:100%; background:linear-gradient(90deg,#4cffaa,#53d4ff); }
+  .missionProgressText { margin-top:3px; color:#7892a4; font-size:7px; text-align:right; }
+  .achievementRow.unlocked { border-color:rgba(255,215,90,.25); background:rgba(255,208,70,.035); }
+  .achievementRow.claimed { opacity:.58; }
+  #retentionToast { position:fixed; left:50%; top:86px; z-index:130; transform:translate(-50%,-18px); opacity:0; pointer-events:none; min-width:min(420px,calc(100vw - 32px)); box-sizing:border-box; padding:12px 16px; border:1px solid rgba(100,255,180,.5); border-radius:7px 16px 7px 16px; background:rgba(4,24,28,.95); color:#dffff1; font:bold 11px 'Courier New',monospace; text-align:center; box-shadow:0 18px 50px rgba(0,0,0,.48),0 0 24px rgba(80,255,170,.13); transition:opacity .2s ease,transform .2s ease; }
+  #retentionToast.show { opacity:1; transform:translate(-50%,0); }
+  @media (max-width:760px) {
+    .retentionGrid { grid-template-columns:1fr; }
+    .pilotStats { grid-template-columns:repeat(3,1fr); }
+    .dailyRewardCard { align-items:flex-start; flex-wrap:wrap; }
+    #dailyClaimBtn { width:100%; }
+  }
   #shopOverlay {
     display: none;
     position: fixed;
@@ -299,7 +381,7 @@
   .shopGrid {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 14px;
   }
   .shopItem {
@@ -448,7 +530,7 @@
   #menuShipDots .active { color: #ffe680; text-shadow: 0 0 8px #ffe680; }
 
   @media (pointer: coarse) {
-    #shopBtn, #muteBtn, #settingsBtn { min-height: 60px; }
+    #shopBtn, #missionsBtn, #muteBtn, #settingsBtn { min-height: 60px; }
     #menuShipSelector { width: min(520px, calc(100vw - 24px)); padding: 14px 10px 12px; }
     #menuShipCarousel { grid-template-columns: 60px 1fr 60px; gap: 6px; }
     .shipArrow { width: 54px; height: 54px; font-size: 28px; }
@@ -824,7 +906,7 @@
     #overlay #menuHero p { font-size: 12px; }
     #startBtn { width: 100%; align-items: center; }
     #menuUtilityBar { grid-template-columns: 1fr; width: 100%; }
-    #shopBtn, #muteBtn, #settingsBtn { width: 100%; }
+    #shopBtn, #missionsBtn, #muteBtn, #settingsBtn { width: 100%; }
     #sectorNodes { grid-template-columns: repeat(3, 1fr); }
     #sectorDetail { grid-template-columns: auto 1fr; }
     #sectorStartWave { grid-column: 1 / -1; padding-left: 32px; }
@@ -1279,6 +1361,14 @@
   }
 
 
+  /* Rövidebb asztali ablaknál se vágódjon le a CSILLAGVÉDŐ főcím. */
+  @media (max-height: 760px) and (pointer: fine) {
+    #overlay { justify-content: flex-start; overflow-y: auto; padding-top: 14px; padding-bottom: 14px; }
+    #menuShell { max-height: none; }
+    #menuHero { justify-content: flex-start; }
+    #overlay #menuHero h1 { flex: 0 0 auto; position: relative; z-index: 4; }
+  }
+
   /* ================= MOBILE UI OVERHAUL ================= */
   html, body {
     overscroll-behavior: none;
@@ -1439,6 +1529,8 @@
       overflow-x: hidden;
       overflow-y: auto;
       -webkit-overflow-scrolling: touch;
+      /* A magas menü ne középről lógjon ki a viewportból: a cím mindig felülről induljon. */
+      justify-content: flex-start;
     }
     #menuScene { inset: -4%; transform: scale(1.03); }
     #menuShell {
@@ -1456,12 +1548,24 @@
     }
     #overlay #menuHero h1 {
       width: 100%;
+      min-height: 1.15em;
+      flex: 0 0 auto;
+      position: relative;
+      z-index: 4;
       justify-content: center;
       gap: 8px;
       font-size: clamp(29px, 9.7vw, 46px);
       letter-spacing: clamp(1px, 1vw, 4px);
       text-align: center;
-      margin-bottom: 10px;
+      margin: 2px 0 12px;
+      color: #efffff;
+      text-shadow: 0 0 12px rgba(0,255,255,.95), 0 0 30px rgba(0,255,255,.42), 0 0 52px rgba(255,0,255,.32);
+    }
+    #overlay #menuHero h1 .titleText {
+      display: inline-block;
+      white-space: nowrap;
+      opacity: 1;
+      visibility: visible;
     }
     #overlay #menuHero h1 .titleBolt { font-size: 0.62em; }
     #profileBadge {
@@ -1480,7 +1584,7 @@
       width: 100%;
       margin-bottom: 12px;
     }
-    #shopBtn, #muteBtn, #settingsBtn {
+    #shopBtn, #missionsBtn, #muteBtn, #settingsBtn {
       width: 100%;
       min-width: 0;
       min-height: 70px;
@@ -1642,7 +1746,7 @@
   @media (max-width: 420px) {
     #ui { font-size: 10.5px; padding: 6px 7px; }
     #menuUtilityBar { gap: 5px; }
-    #shopBtn, #muteBtn, #settingsBtn { min-height: 65px; padding: 7px 3px; }
+    #shopBtn, #missionsBtn, #muteBtn, #settingsBtn { min-height: 65px; padding: 7px 3px; }
     .menuUtilityText strong { font-size: 7.2px; }
     #overlay #menuHero > p { display: none; }
     #overlay #menuHero h1 { font-size: clamp(27px, 9.6vw, 39px); }
@@ -1744,6 +1848,160 @@
     .adminIdentity,.adminRowActions { grid-column:1 / -1; }
   }
 
+
+
+
+  /* ================= TOP MENU UI ALIGNMENT FIX ================= */
+  #menuUtilityBar {
+    width: min(680px, 100%);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+    align-items: stretch;
+    box-sizing: border-box;
+  }
+  #shopBtn, #missionsBtn, #muteBtn, #settingsBtn {
+    width: 100%;
+    min-width: 0;
+    min-height: 62px;
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    grid-template-rows: 1fr;
+    align-items: center;
+    column-gap: 9px;
+    padding: 9px 11px;
+    overflow: hidden;
+  }
+  .menuUtilityIcon {
+    width: 32px;
+    height: 32px;
+    min-width: 32px;
+    flex: none;
+    box-sizing: border-box;
+  }
+  .menuUtilityText {
+    width: 100%;
+    min-width: 0;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .menuUtilityText strong,
+  .menuUtilityText small {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: normal;
+  }
+  .menuUtilityText strong {
+    font-size: 10px;
+    line-height: 1.18;
+    letter-spacing: 0.8px;
+  }
+  .menuUtilityText small {
+    margin-top: 2px;
+    font-size: 7.5px;
+    line-height: 1.25;
+    letter-spacing: 0.45px;
+  }
+  #menuShopCoinLabel,
+  #missionsStatusLabel,
+  #muteStatusLabel,
+  #settingsStatusLabel {
+    margin-left: 0;
+    min-width: 0;
+    max-width: 82px;
+    justify-self: end;
+    align-self: center;
+    box-sizing: border-box;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    text-align: right;
+    line-height: 1.15;
+  }
+
+  @media (max-width: 820px), (pointer: coarse) {
+    #menuUtilityBar {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 7px;
+    }
+    #shopBtn, #missionsBtn, #muteBtn, #settingsBtn {
+      min-height: 82px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 8px 6px;
+      text-align: center;
+    }
+    .menuUtilityIcon {
+      width: 30px;
+      height: 30px;
+      min-width: 30px;
+      flex: 0 0 30px;
+      font-size: 16px;
+    }
+    .menuUtilityText {
+      width: 100%;
+      align-items: center;
+      overflow: visible;
+    }
+    .menuUtilityText strong {
+      font-size: clamp(8px, 2.6vw, 10px);
+      line-height: 1.16;
+      letter-spacing: 0.45px;
+      text-align: center;
+    }
+    .menuUtilityText small { display: none; }
+    #menuShopCoinLabel,
+    #missionsStatusLabel,
+    #muteStatusLabel,
+    #settingsStatusLabel {
+      margin: 0;
+      max-width: 100%;
+      align-self: auto;
+      justify-self: auto;
+      font-size: 7.5px;
+      line-height: 1.1;
+      letter-spacing: 0.3px;
+      white-space: nowrap;
+      text-align: center;
+    }
+  }
+
+  @media (max-width: 380px) {
+    #menuUtilityBar {
+      grid-template-columns: 1fr;
+      gap: 6px;
+    }
+    #shopBtn, #missionsBtn, #muteBtn, #settingsBtn {
+      min-height: 58px;
+      display: grid;
+      grid-template-columns: 31px minmax(0, 1fr) auto;
+      grid-template-rows: 1fr;
+      column-gap: 8px;
+      padding: 7px 9px;
+      text-align: left;
+    }
+    .menuUtilityText { align-items: flex-start; }
+    .menuUtilityText strong {
+      font-size: 8.5px;
+      text-align: left;
+    }
+    #menuShopCoinLabel,
+    #missionsStatusLabel,
+    #muteStatusLabel,
+    #settingsStatusLabel {
+      max-width: 74px;
+      justify-self: end;
+      text-align: right;
+      white-space: normal;
+    }
+  }
 
 </style>
 </head>
@@ -1947,6 +2205,52 @@
   </div>
 </div>
 
+<div id="missionsOverlay" aria-hidden="true">
+  <div class="missionsBox" role="dialog" aria-modal="true" aria-labelledby="missionsTitle">
+    <div class="missionsHeader">
+      <div>
+        <div class="missionsKicker">PILOT RETENTION // FLOTTA KARRIER</div>
+        <h2 id="missionsTitle">🎯 PILÓTA KÖZPONT</h2>
+        <p>Minden bevetés számít. Teljesíts napi feladatokat, növeld a pilótaszintedet és gyűjts egyszeri teljesítményjelvényeket.</p>
+      </div>
+      <button id="missionsCloseBtn" type="button" aria-label="Pilóta központ bezárása">✕</button>
+    </div>
+
+    <div class="pilotLevelCard">
+      <div class="pilotLevelTop"><strong id="pilotLevelLabel">PILÓTASZINT 1</strong><span id="pilotXpLabel">0 / 100 XP</span></div>
+      <div class="pilotXpTrack"><i id="pilotXpFill"></i></div>
+      <div class="pilotStats">
+        <div class="pilotStat"><span>BEVETÉSEK</span><strong id="pilotRunsStat">0</strong></div>
+        <div class="pilotStat"><span>LELŐTT CÉLOK</span><strong id="pilotKillsStat">0</strong></div>
+        <div class="pilotStat"><span>BOSS GYŐZELMEK</span><strong id="pilotBossStat">0</strong></div>
+      </div>
+    </div>
+
+    <div class="retentionGrid">
+      <section class="retentionPanel">
+        <h3>🔥 NAPI VISSZATÉRÉSI SOROZAT</h3>
+        <p class="retentionPanelLead">Minden külön napon egyszer átvehető jutalom. Az egymást követő napok nagyobb jutalmat adnak.</p>
+        <div class="dailyRewardCard">
+          <div class="dailyRewardIcon">🎁</div>
+          <div class="dailyRewardText"><strong id="dailyStreakLabel">1. NAP</strong><small id="dailyRewardLabel">Mai jutalom betöltése...</small></div>
+          <button id="dailyClaimBtn" type="button">ÁTVÉTEL</button>
+        </div>
+
+        <h3 style="margin-top:16px">🏅 TELJESÍTMÉNYEK</h3>
+        <p class="retentionPanelLead">Egyszeri hosszú távú célok. A feloldott jutalmakat itt veheted át.</p>
+        <div id="achievementList"></div>
+      </section>
+
+      <section class="retentionPanel">
+        <h3>📡 NAPI KÜLDETÉSEK</h3>
+        <p class="retentionPanelLead" id="dailyResetLabel">Három küldetés minden nap. A haladás több bevetésen keresztül is megmarad az adott napon.</p>
+        <div id="dailyMissionList"></div>
+      </section>
+    </div>
+  </div>
+</div>
+<div id="retentionToast" aria-live="polite"></div>
+
 <canvas id="threeCanvas"></canvas>
 <canvas id="gameCanvas"></canvas>
 
@@ -2022,6 +2326,11 @@
           <span class="menuUtilityIcon">🛒</span>
           <span class="menuUtilityText"><strong>FEJLESZTÉSI HANGÁR</strong><small>PERMANENS FLOTTA UPGRADE</small></span>
           <span id="menuShopCoinLabel">🪙 0</span>
+        </button>
+        <button id="missionsBtn" aria-label="Pilóta központ megnyitása">
+          <span class="menuUtilityIcon">🎯</span>
+          <span class="menuUtilityText"><strong>PILÓTA KÖZPONT</strong><small>NAPI KÜLDETÉS • SZINT • JELVÉNY</small></span>
+          <span id="missionsStatusLabel">NAPI</span>
         </button>
         <button id="muteBtn" aria-label="Hang be- vagy kikapcsolása">
           <span id="muteIcon" class="menuUtilityIcon">🔊</span>
@@ -2195,6 +2504,23 @@
   const muteStatusLabelEl = document.getElementById('muteStatusLabel');
   const settingsBtn = document.getElementById('settingsBtn');
   const settingsStatusLabelEl = document.getElementById('settingsStatusLabel');
+  const missionsBtn = document.getElementById('missionsBtn');
+  const missionsStatusLabelEl = document.getElementById('missionsStatusLabel');
+  const missionsOverlay = document.getElementById('missionsOverlay');
+  const missionsCloseBtn = document.getElementById('missionsCloseBtn');
+  const dailyMissionListEl = document.getElementById('dailyMissionList');
+  const achievementListEl = document.getElementById('achievementList');
+  const dailyClaimBtn = document.getElementById('dailyClaimBtn');
+  const dailyStreakLabelEl = document.getElementById('dailyStreakLabel');
+  const dailyRewardLabelEl = document.getElementById('dailyRewardLabel');
+  const dailyResetLabelEl = document.getElementById('dailyResetLabel');
+  const pilotLevelLabelEl = document.getElementById('pilotLevelLabel');
+  const pilotXpLabelEl = document.getElementById('pilotXpLabel');
+  const pilotXpFillEl = document.getElementById('pilotXpFill');
+  const pilotRunsStatEl = document.getElementById('pilotRunsStat');
+  const pilotKillsStatEl = document.getElementById('pilotKillsStat');
+  const pilotBossStatEl = document.getElementById('pilotBossStat');
+  const retentionToastEl = document.getElementById('retentionToast');
   const settingsOverlay = document.getElementById('settingsOverlay');
   const settingsCloseBtn = document.getElementById('settingsCloseBtn');
   const settingsResetBtn = document.getElementById('settingsResetBtn');
@@ -2597,6 +2923,27 @@
   const LEADERBOARD_KEY = 'csillagvedo_wave_leaderboard_v1';
   const SECTOR_KEY = 'csillagvedo_selected_sector_v1';
   const SETTINGS_KEY = 'csillagvedo_settings_v1';
+  const RETENTION_KEY = 'csillagvedo_retention_v1';
+  const DAILY_MISSION_POOL = [
+    { id:'kills30', type:'kills', target:30, title:'Rajritkítás', desc:'Lőj le 30 ellenséget.', coins:45, xp:55 },
+    { id:'kills60', type:'kills', target:60, title:'Flottatisztítás', desc:'Lőj le 60 ellenséget.', coins:80, xp:85 },
+    { id:'wave8', type:'wave', target:8, title:'Mélyrepülés', desc:'Érd el legalább a 8. hullámot egy bevetésen.', coins:55, xp:70 },
+    { id:'wave12', type:'wave', target:12, title:'Frontáttörés', desc:'Érd el legalább a 12. hullámot egy bevetésen.', coins:90, xp:100 },
+    { id:'ability5', type:'ability', target:5, title:'Taktikai rendszer', desc:'Használd a hajóképességedet 5 alkalommal.', coins:40, xp:50 },
+    { id:'ability9', type:'ability', target:9, title:'Reaktormester', desc:'Használd a hajóképességedet 9 alkalommal.', coins:65, xp:75 },
+    { id:'score600', type:'score', target:600, title:'Pontvadász', desc:'Szerezz legalább 600 pontot egy bevetésen.', coins:50, xp:60 },
+    { id:'score1200', type:'score', target:1200, title:'Ászpilóta', desc:'Szerezz legalább 1200 pontot egy bevetésen.', coins:95, xp:105 },
+    { id:'boss1', type:'boss', target:1, title:'Napi főcélpont', desc:'Győzz le 1 bosst.', coins:100, xp:120 }
+  ];
+  const ACHIEVEMENT_DEFS = [
+    { id:'boss1', title:'Első trófea', desc:'Győzd le az első bossodat.', coins:70, xp:80, value: r => r.bossKills, target:1 },
+    { id:'wave10', title:'Frontvonal', desc:'Érd el a 10. hullámot.', coins:90, xp:100, value: r => Math.max(r.bestWave || 1, playerBestWave()), target:10 },
+    { id:'wave25', title:'Veterán', desc:'Érd el a 25. hullámot.', coins:180, xp:180, value: r => Math.max(r.bestWave || 1, playerBestWave()), target:25 },
+    { id:'kills100', title:'Száz célpont', desc:'Lőj le összesen 100 ellenséget.', coins:110, xp:110, value: r => r.totalKills, target:100 },
+    { id:'kills500', title:'Flotta-romboló', desc:'Lőj le összesen 500 ellenséget.', coins:300, xp:260, value: r => r.totalKills, target:500 },
+    { id:'ability25', title:'Képességspecialista', desc:'Használj aktív képességet összesen 25 alkalommal.', coins:130, xp:130, value: r => r.totalAbilityUses, target:25 },
+    { id:'runs10', title:'Nem adom fel', desc:'Indíts el összesen 10 bevetést.', coins:100, xp:100, value: r => r.totalRuns, target:10 }
+  ];
   const SECTOR_CONFIGS = [
     { id: 1, name: 'Peremvidék', icon: '🌌', startWave: 1,  desc: 'Az első védelmi zóna. Stabil kezdőszektor.' },
     { id: 2, name: 'Vörös Köd', icon: '🔴', startWave: 11, desc: 'Sűrű ionköd, agresszívebb rajok és a második őrző.' },
@@ -2662,6 +3009,8 @@
   let onlineProgressTimer = null;
   let selectedSector = loadSelectedSector();
   let settings = loadSettings();
+  let retention = loadRetention();
+  let retentionToastTimer = null;
   muted = !!settings.muted;
   updateMuteUI();
   let prevScoreForCheat = 0;
@@ -3645,6 +3994,262 @@
     }
   }, true);
 
+  function localDayKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, '0');
+    const d = String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function dayNumberFromKey(key) {
+    const parts = String(key || '').split('-').map(Number);
+    if (parts.length !== 3 || parts.some(n => !Number.isFinite(n))) return 0;
+    return Math.floor(Date.UTC(parts[0], parts[1]-1, parts[2]) / 86400000);
+  }
+
+  function defaultRetention() {
+    return {
+      level: 1, xp: 0, totalRuns: 0, totalKills: 0, bossKills: 0,
+      totalAbilityUses: 0, bestWave: 1, bestScore: 0,
+      streak: 0, lastDailyClaim: '', dailyDate: '', dailyMissions: [],
+      achievementsClaimed: {}
+    };
+  }
+
+  function loadRetention() {
+    const fallback = defaultRetention();
+    try {
+      const raw = localStorage.getItem(RETENTION_KEY);
+      if (!raw) return fallback;
+      const data = JSON.parse(raw) || {};
+      return {
+        level: Math.max(1, Number.parseInt(data.level,10) || 1),
+        xp: Math.max(0, Number.parseInt(data.xp,10) || 0),
+        totalRuns: Math.max(0, Number.parseInt(data.totalRuns,10) || 0),
+        totalKills: Math.max(0, Number.parseInt(data.totalKills,10) || 0),
+        bossKills: Math.max(0, Number.parseInt(data.bossKills,10) || 0),
+        totalAbilityUses: Math.max(0, Number.parseInt(data.totalAbilityUses,10) || 0),
+        bestWave: Math.max(1, Number.parseInt(data.bestWave,10) || 1),
+        bestScore: Math.max(0, Number.parseInt(data.bestScore,10) || 0),
+        streak: Math.max(0, Number.parseInt(data.streak,10) || 0),
+        lastDailyClaim: String(data.lastDailyClaim || ''),
+        dailyDate: String(data.dailyDate || ''),
+        dailyMissions: Array.isArray(data.dailyMissions) ? data.dailyMissions : [],
+        achievementsClaimed: data.achievementsClaimed && typeof data.achievementsClaimed === 'object' ? data.achievementsClaimed : {}
+      };
+    } catch (err) { return fallback; }
+  }
+
+  function saveRetention() {
+    try { localStorage.setItem(RETENTION_KEY, JSON.stringify(retention)); } catch (err) {}
+  }
+
+  function pilotXpNeeded(level = retention.level) {
+    return 100 + Math.max(0, level - 1) * 60;
+  }
+
+  function showRetentionToast(text) {
+    if (!retentionToastEl) return;
+    retentionToastEl.textContent = text;
+    retentionToastEl.classList.add('show');
+    clearTimeout(retentionToastTimer);
+    retentionToastTimer = setTimeout(() => retentionToastEl.classList.remove('show'), 2600);
+  }
+
+  function addPilotXp(amount, quiet = false) {
+    amount = Math.max(0, Math.floor(Number(amount) || 0));
+    if (!amount) return;
+    retention.xp += amount;
+    let levelsGained = 0;
+    let rewardCoins = 0;
+    while (retention.xp >= pilotXpNeeded()) {
+      retention.xp -= pilotXpNeeded();
+      retention.level++;
+      levelsGained++;
+      const levelReward = 20 + retention.level * 5;
+      rewardCoins += levelReward;
+      addCoins(levelReward);
+    }
+    saveRetention();
+    if (levelsGained && !quiet) showRetentionToast(`⬆ PILÓTASZINT ${retention.level} • +${rewardCoins} 🪙 szintjutalom`);
+    updateMissionsBadge();
+  }
+
+  function generateDailyMissions(dayKey) {
+    let seed = 0;
+    for (const ch of dayKey) seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
+    const pool = DAILY_MISSION_POOL.map((m, i) => ({ m, k: ((seed ^ ((i+1)*2654435761)) >>> 0) }));
+    pool.sort((a,b) => a.k - b.k);
+    const picked = [];
+    const usedTypes = new Set();
+    for (const row of pool) {
+      if (usedTypes.has(row.m.type)) continue;
+      picked.push({ id:row.m.id, progress:0, claimed:false });
+      usedTypes.add(row.m.type);
+      if (picked.length === 3) break;
+    }
+    return picked;
+  }
+
+  function refreshDailyMissions() {
+    const today = localDayKey();
+    if (retention.dailyDate !== today || !Array.isArray(retention.dailyMissions) || retention.dailyMissions.length !== 3) {
+      retention.dailyDate = today;
+      retention.dailyMissions = generateDailyMissions(today);
+      saveRetention();
+    }
+  }
+
+  function missionDef(id) { return DAILY_MISSION_POOL.find(m => m.id === id); }
+
+  function trackDaily(type, value, mode = 'add') {
+    refreshDailyMissions();
+    let changed = false;
+    for (const mission of retention.dailyMissions) {
+      const def = missionDef(mission.id);
+      if (!def || def.type !== type || mission.claimed) continue;
+      const before = Math.max(0, Number(mission.progress) || 0);
+      mission.progress = mode === 'max' ? Math.max(before, value) : before + value;
+      mission.progress = Math.min(def.target, Math.max(0, mission.progress));
+      if (mission.progress !== before) {
+        changed = true;
+        if (before < def.target && mission.progress >= def.target) showRetentionToast(`🎯 NAPI KÜLDETÉS KÉSZ: ${def.title}`);
+      }
+    }
+    if (changed) { saveRetention(); updateMissionsBadge(); }
+  }
+
+  function nextDailyStreak() {
+    const today = localDayKey();
+    if (retention.lastDailyClaim === today) return Math.max(1, retention.streak || 1);
+    const diff = dayNumberFromKey(today) - dayNumberFromKey(retention.lastDailyClaim);
+    return diff === 1 ? Math.max(1, retention.streak + 1) : 1;
+  }
+
+  function dailyRewardFor(streak) {
+    const capped = Math.min(7, Math.max(1, streak));
+    return { coins: 15 + capped * 7, xp: 25 + capped * 8 };
+  }
+
+  function claimDailyReward() {
+    const today = localDayKey();
+    if (retention.lastDailyClaim === today) return;
+    const streak = nextDailyStreak();
+    const reward = dailyRewardFor(streak);
+    retention.streak = streak;
+    retention.lastDailyClaim = today;
+    addCoins(reward.coins);
+    addPilotXp(reward.xp, true);
+    saveRetention();
+    showRetentionToast(`🔥 ${streak}. NAPI SOROZAT • +${reward.coins} 🪙 • +${reward.xp} XP`);
+    renderRetentionPanel();
+  }
+
+  function claimDailyMission(index) {
+    refreshDailyMissions();
+    const mission = retention.dailyMissions[index];
+    if (!mission || mission.claimed) return;
+    const def = missionDef(mission.id);
+    if (!def || (Number(mission.progress)||0) < def.target) return;
+    mission.claimed = true;
+    addCoins(def.coins);
+    addPilotXp(def.xp, true);
+    saveRetention();
+    showRetentionToast(`✅ ${def.title} • +${def.coins} 🪙 • +${def.xp} XP`);
+    renderRetentionPanel();
+  }
+
+  function achievementValue(def) {
+    try { return Math.max(0, Number(def.value(retention)) || 0); } catch (err) { return 0; }
+  }
+
+  function claimAchievement(id) {
+    const def = ACHIEVEMENT_DEFS.find(a => a.id === id);
+    if (!def || retention.achievementsClaimed[id] || achievementValue(def) < def.target) return;
+    retention.achievementsClaimed[id] = true;
+    addCoins(def.coins);
+    addPilotXp(def.xp, true);
+    saveRetention();
+    showRetentionToast(`🏅 JELVÉNY FELOLDVA: ${def.title} • +${def.coins} 🪙`);
+    renderRetentionPanel();
+  }
+
+  function updateMissionsBadge() {
+    refreshDailyMissions();
+    if (!missionsStatusLabelEl) return;
+    const claimableMissions = retention.dailyMissions.filter(m => {
+      const def = missionDef(m.id);
+      return def && !m.claimed && (Number(m.progress)||0) >= def.target;
+    }).length;
+    const claimableAchievements = ACHIEVEMENT_DEFS.filter(a => !retention.achievementsClaimed[a.id] && achievementValue(a) >= a.target).length;
+    const dailyReady = retention.lastDailyClaim !== localDayKey();
+    const totalReady = claimableMissions + claimableAchievements + (dailyReady ? 1 : 0);
+    missionsStatusLabelEl.textContent = totalReady ? `${totalReady} JUTALOM` : `LV.${retention.level}`;
+  }
+
+  function renderRetentionPanel() {
+    refreshDailyMissions();
+    const need = pilotXpNeeded();
+    if (pilotLevelLabelEl) pilotLevelLabelEl.textContent = `PILÓTASZINT ${retention.level}`;
+    if (pilotXpLabelEl) pilotXpLabelEl.textContent = `${retention.xp} / ${need} XP`;
+    if (pilotXpFillEl) pilotXpFillEl.style.width = `${Math.min(100, (retention.xp / need) * 100)}%`;
+    if (pilotRunsStatEl) pilotRunsStatEl.textContent = retention.totalRuns;
+    if (pilotKillsStatEl) pilotKillsStatEl.textContent = retention.totalKills;
+    if (pilotBossStatEl) pilotBossStatEl.textContent = retention.bossKills;
+
+    const nextStreak = nextDailyStreak();
+    const dailyReward = dailyRewardFor(nextStreak);
+    const claimedToday = retention.lastDailyClaim === localDayKey();
+    if (dailyStreakLabelEl) dailyStreakLabelEl.textContent = claimedToday ? `${retention.streak}. NAP • ÁTVÉVE` : `${nextStreak}. NAP`;
+    if (dailyRewardLabelEl) dailyRewardLabelEl.textContent = claimedToday ? 'A mai jutalmat már átvetted. Holnap folytathatod a sorozatot.' : `Mai jutalom: ${dailyReward.coins} coin + ${dailyReward.xp} XP`;
+    if (dailyClaimBtn) { dailyClaimBtn.disabled = claimedToday; dailyClaimBtn.textContent = claimedToday ? 'ÁTVÉVE' : 'ÁTVÉTEL'; }
+    if (dailyResetLabelEl) dailyResetLabelEl.textContent = `Három napi küldetés • ${retention.dailyDate} • a haladás ma több bevetésen keresztül megmarad.`;
+
+    if (dailyMissionListEl) {
+      dailyMissionListEl.textContent = '';
+      retention.dailyMissions.forEach((mission, index) => {
+        const def = missionDef(mission.id); if (!def) return;
+        const progress = Math.min(def.target, Math.max(0, Number(mission.progress)||0));
+        const complete = progress >= def.target;
+        const row = document.createElement('div'); row.className = 'missionRow';
+        row.innerHTML = `<div class="missionTop"><span class="missionTitle">${def.title}</span><span class="missionReward">+${def.coins} 🪙 • +${def.xp} XP</span></div><div class="missionDesc">${def.desc}</div><div class="missionBottom"><div><div class="missionProgressTrack"><i style="width:${Math.min(100,(progress/def.target)*100)}%"></i></div><div class="missionProgressText">${progress} / ${def.target}</div></div><button class="missionClaimBtn" type="button" ${!complete || mission.claimed ? 'disabled' : ''}>${mission.claimed ? 'ÁTVÉVE' : (complete ? 'ÁTVÉTEL' : 'FOLYAMATBAN')}</button></div>`;
+        const btn = row.querySelector('button'); if (btn && complete && !mission.claimed) btn.addEventListener('click', () => claimDailyMission(index));
+        dailyMissionListEl.appendChild(row);
+      });
+    }
+
+    if (achievementListEl) {
+      achievementListEl.textContent = '';
+      ACHIEVEMENT_DEFS.forEach(def => {
+        const value = achievementValue(def);
+        const complete = value >= def.target;
+        const claimed = !!retention.achievementsClaimed[def.id];
+        const row = document.createElement('div'); row.className = 'achievementRow' + (complete ? ' unlocked' : '') + (claimed ? ' claimed' : '');
+        row.innerHTML = `<div class="achievementTop"><span class="achievementTitle">${complete ? '🏅 ' : '🔒 '}${def.title}</span><span class="achievementReward">+${def.coins} 🪙 • +${def.xp} XP</span></div><div class="achievementDesc">${def.desc}</div><div class="achievementBottom"><div><div class="missionProgressTrack"><i style="width:${Math.min(100,(Math.min(value,def.target)/def.target)*100)}%"></i></div><div class="missionProgressText">${Math.min(value,def.target)} / ${def.target}</div></div><button class="achievementClaimBtn" type="button" ${!complete || claimed ? 'disabled' : ''}>${claimed ? 'ÁTVÉVE' : (complete ? 'ÁTVÉTEL' : 'ZÁROLVA')}</button></div>`;
+        const btn = row.querySelector('button'); if (btn && complete && !claimed) btn.addEventListener('click', () => claimAchievement(def.id));
+        achievementListEl.appendChild(row);
+      });
+    }
+    updateMissionsBadge();
+  }
+
+  function setMissionsOpen(open) {
+    if (!missionsOverlay) return;
+    missionsOverlay.style.display = open ? 'flex' : 'none';
+    missionsOverlay.setAttribute('aria-hidden', open ? 'false' : 'true');
+    if (open) renderRetentionPanel();
+  }
+
+  missionsBtn.addEventListener('click', () => { if (state !== 'playing') setMissionsOpen(true); });
+  missionsCloseBtn.addEventListener('click', () => setMissionsOpen(false));
+  missionsOverlay.addEventListener('click', e => { if (e.target === missionsOverlay) setMissionsOpen(false); });
+  dailyClaimBtn.addEventListener('click', claimDailyReward);
+  window.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && missionsOverlay.style.display === 'flex') {
+      e.preventDefault(); setMissionsOpen(false);
+    }
+  });
+
   function loadCoins() {
     try {
       const saved = Number.parseInt(localStorage.getItem(COIN_KEY), 10);
@@ -3859,6 +4464,10 @@
     sanitizeSelectedSector();
     const startSector = SECTOR_CONFIGS[0];
     score = 0; lives = 3 + shopUpgrades.lives; wave = 1; frame = 0;
+    retention.totalRuns++;
+    retention.bestWave = Math.max(retention.bestWave || 1, 1);
+    saveRetention();
+    updateMissionsBadge();
     currentSector = 1; sectorAnnounceTimer = 150;
     tapJumpTimestamps = []; lastTouchReleaseX = null;
     bullets = []; enemyBullets = []; enemies = []; particles = []; powerups = [];
@@ -3879,6 +4488,7 @@
     updateCoinDisplays();
     waveEl.textContent = wave;
     setShopOpen(false);
+    setMissionsOpen(false);
     initStars();
     applySectorTheme(currentSector);
     spawnWave();
@@ -4559,6 +5169,7 @@
     updateSectorUI();
     updateCoinDisplays();
     updateShipUI();
+    updateMissionsBadge();
     startMusic('menu');
     // Az idle menüanimáció játék közben leáll; visszatéréskor újraindítjuk.
     lastIdleTime = 0;
@@ -4811,6 +5422,10 @@
       spawnParticles(cx, cy, '#66aaff', 32);
     }
 
+    retention.totalAbilityUses++;
+    trackDaily('ability', 1);
+    addPilotXp(1, true);
+    saveRetention();
     player.abilityCooldown = effectiveAbilityCooldown(cfg);
     updateAbilityHUD();
     playPowerup();
@@ -5351,6 +5966,14 @@
               player.invuln = 999999; // a teljes halálanimáció alatt garantált sérthetetlenség
               const scoreByType = { boss: 750 };
               score += scoreByType.boss;
+              retention.totalKills++;
+              retention.bossKills++;
+              retention.bestScore = Math.max(retention.bestScore || 0, score);
+              trackDaily('kills', 1);
+              trackDaily('boss', 1);
+              trackDaily('score', score, 'max');
+              addPilotXp(32);
+              saveRetention();
               addCoins(25);
               updateHighScore();
               maybeDropPowerup(en.x + en.w/2, en.y + en.h/2);
@@ -5359,6 +5982,12 @@
               spawnParticles(en.x + en.w/2, en.y + en.h/2, '#ff00ff', 14);
               const scoreByType = { tough: 25, saucer: 18, bomber: 22, spinner: 20, dart: 16, sniper: 32, hunter: 38 };
               score += scoreByType[en.type] || 10;
+              retention.totalKills++;
+              retention.bestScore = Math.max(retention.bestScore || 0, score);
+              trackDaily('kills', 1);
+              trackDaily('score', score, 'max');
+              addPilotXp(2);
+              saveRetention();
               const coinByType = { tough: 3, saucer: 2, bomber: 3, spinner: 3, dart: 2, sniper: 4, hunter: 5 };
               addCoins(coinByType[en.type] || 1);
               updateHighScore();
@@ -5442,6 +6071,10 @@
       // A következő hullám csak a boss teljes 7,5 mp-es halálanimációja
       // után indulhat el.
       wave++;
+      retention.bestWave = Math.max(retention.bestWave || 1, wave);
+      trackDaily('wave', wave, 'max');
+      addPilotXp(8);
+      saveRetention();
       waveEl.textContent = wave;
       recordLeaderboardProgress();
       spawnWave();
@@ -6141,9 +6774,12 @@
       ctx.fillStyle = '#7fffd4';
       ctx.shadowColor = '#00ffff';
       ctx.fillText('Pontszám: ' + score + '   Hullám: ' + wave + '   Rekordhullám: ' + playerBestWave(), canvas.width/2, canvas.height/2 + 20);
+      ctx.font = '13px monospace';
+      ctx.fillStyle = '#78ffb3';
+      ctx.fillText('Pilótaszint: ' + retention.level + '   •   Napi küldetések és jutalmak a főmenü Pilóta Központjában', canvas.width/2, canvas.height/2 + 45);
       ctx.font = '16px monospace';
       ctx.fillStyle = '#ccc';
-      ctx.fillText(isMobile ? 'Nyomj rá a kijelzőre az újrakezdéshez' : 'Nyomj SZÓKÖZT az újrakezdéshez', canvas.width/2, canvas.height/2 + 55);
+      ctx.fillText(isMobile ? 'Nyomj rá a kijelzőre az újrakezdéshez' : 'Nyomj SZÓKÖZT az újrakezdéshez', canvas.width/2, canvas.height/2 + 72);
       ctx.shadowBlur = 0;
     }
 
@@ -6182,6 +6818,9 @@
       restartGame();
     }
   });
+
+  refreshDailyMissions();
+  updateMissionsBadge();
 
   // Rendering is uncapped ("unlimited FPS" on desktop - draws every frame the
   // browser gives us, whatever the monitor's refresh rate is; on mobile this
