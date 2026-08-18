@@ -1,0 +1,70 @@
+CSILLAGVÉDŐ – VERCEL + NEON (JAVÍTOTT, DIREKT API ROUTING)
+===========================================================
+
+FONTOS: A ZIP KICSOMAGOLÁSA UTÁN KÖZVETLENÜL EZEKET KELL LÁTNOD:
+index.html
+vercel.json
+package.json
+schema.sql
+api/
+
+NINCS plusz külső csillagvedo_vercel_ready mappa a ZIP-ben.
+
+1. VERCEL DEPLOY
+----------------
+A projekt gyökere AZ A MAPPA legyen, amelyben közvetlenül az index.html és az api mappa van.
+Vercel Framework Preset: Other / Other Framework.
+
+Az api mappában most minden végpont külön Function fájl, ezért nincs rewrite-os routing:
+/api/health
+/api/leaderboard
+/api/me
+/api/register
+/api/progress
+/api/owner/login
+/api/owner/callback
+/api/owner/logout
+/api/owner/status
+/api/owner/players
+/api/owner/player/update
+/api/owner/player/delete
+
+2. NEON POSTGRES
+----------------
+Vercel -> Marketplace -> Neon -> kapcsold a projekthez.
+A projekt Environment Variables között legyen DATABASE_URL.
+A táblákat az API automatikusan létrehozza.
+
+3. ELSŐ TESZT
+-------------
+A saját production domaineddel nyisd meg:
+https://csillagvedo.vercel.app/api/health
+
+Ha a Function működik, DATABASE_URL nélkül is NEM 404-et kapsz, hanem JSON 503 választ az adatbázis hiányáról.
+Ha Neon be van kötve, jó válasz:
+{"ok":true,"service":"csillagvedo-vercel-command","accounts":0}
+
+Majd:
+https://csillagvedo.vercel.app/api/leaderboard
+
+4. ENVIRONMENT VARIABLES
+------------------------
+DATABASE_URL
+GOOGLE_CLIENT_ID
+GOOGLE_CLIENT_SECRET
+OWNER_EMAIL=olahjanosdominik1123@gmail.com
+OWNER_SESSION_SECRET=<legalább 32-64 véletlen karakter>
+PUBLIC_ORIGIN=https://csillagvedo.vercel.app
+PROJECT_NAME=Csillagvedo (opcionális)
+
+5. GOOGLE OWNER LOGIN
+---------------------
+Google OAuth Web application Authorized redirect URI:
+https://csillagvedo.vercel.app/api/owner/callback
+
+Environment Variable módosítás után új deployment szükséges.
+
+6. OWNER PANEL
+--------------
+Főmenüben a 9-es gomb 10 másodpercig nyomva -> Google OWNER login.
+Csak az OWNER_EMAIL-lel megegyező, Google által igazolt fiók kap OWNER sessiont.
