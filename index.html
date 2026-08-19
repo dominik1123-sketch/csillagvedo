@@ -1472,7 +1472,7 @@
   #abilityHud .active { color: #ff9dff; text-shadow: 0 0 10px rgba(255,100,255,0.5); }
   #bossCoinBoostHud {
     position: fixed;
-    left: 14px;
+    left: 19px;
     bottom: 18px;
     z-index: 16;
     display: none;
@@ -1525,7 +1525,7 @@
       right: max(8px, env(safe-area-inset-right));
     }
     #bossCoinBoostHud {
-      left: max(8px, env(safe-area-inset-left));
+      left: max(13px, env(safe-area-inset-left));
       bottom: calc(max(8px, env(safe-area-inset-bottom)) + 10px);
       min-width: 156px;
       font-size: 9px;
@@ -2284,7 +2284,7 @@
       <article class="shopItem">
         <div class="shopItemIcon">⚡</div>
         <div class="shopItemTitle">Taktikai reaktor</div>
-        <div class="shopItemDesc">Csökkenti minden hajó aktív képességének újratöltési idejét.</div>
+        <div class="shopItemDesc">Minden hajónál csökkenti az E-képesség cooldownját: 10 mp → 8 mp → 6 mp → 4 mp.</div>
         <div class="shopLevelRow"><span>FEJLESZTÉSI SZINT</span><span id="reactorUpgradeLevel" class="shopLevelValue"></span></div>
         <div class="shopProgress"><i id="reactorUpgradeProgress"></i></div>
         <button id="buyReactorUpgrade"></button>
@@ -2342,6 +2342,14 @@
         <div class="shopLevelRow"><span>FEJLESZTÉSI SZINT</span><span id="waveguardUpgradeLevel" class="shopLevelValue"></span></div>
         <div class="shopProgress"><i id="waveguardUpgradeProgress"></i></div>
         <button id="buyWaveguardUpgrade"></button>
+      </article>
+
+      <article class="shopItem" id="renameTicketCard">
+        <div class="shopItemIcon">🎟️</div>
+        <div class="shopItemTitle">Névváltó jegy</div>
+        <div class="shopItemDesc">Egyszer használható jegy. A következő játék indításakor új globális nevet kell választanod. A leaderboard rekordjaid megmaradnak.</div>
+        <div class="shopLevelRow"><span>ÁR</span><span class="shopLevelValue">15 000 🪙</span></div>
+        <button id="buyRenameTicket">🎟️ MEGVESZEM • 15 000 🪙</button>
       </article>
     </div>
 
@@ -2508,7 +2516,7 @@
         </div>
       </div>
 
-      <div id="sectorSelector" aria-label="Szektorválasztó">
+<div id="sectorSelector" aria-label="Szektorválasztó">
         <div class="sectorSelectorHeader">
           <span>🗳️ VÁLASZTÁSI KÖRZET</span>
           <span id="sectorUnlockHint">🚧 JELENLEG FEJLESZTÉS ALATT</span>
@@ -2548,8 +2556,8 @@
   <div class="profileBox">
     <button id="profileCloseBtn" type="button" aria-label="Vissza a főmenübe" title="Vissza a főmenübe">✕</button>
     <div class="profileKicker">GLOBAL PILOT ID</div>
-    <h2>HOZD LÉTRE AZ ACCOUNTOD</h2>
-    <p>A név a szerveroldali profilodhoz rögzül. Ugyanebben a böngészőben frissítés után is ugyanaz az account töltődik vissza.</p>
+    <h2 id="profileTitle">HOZD LÉTRE AZ ACCOUNTOD</h2>
+    <p id="profileHelpText">A név a szerveroldali profilodhoz rögzül. Ugyanebben a böngészőben frissítés után is ugyanaz az account töltődik vissza.</p>
     <input id="playerNameInput" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Pilótanév">
     <div id="profileDetectedDevice"></div>
     <button id="saveProfileBtn">PROFIL RÖGZÍTÉSE</button>
@@ -2724,6 +2732,9 @@
   const playerNameInput = document.getElementById('playerNameInput');
   const saveProfileBtn = document.getElementById('saveProfileBtn');
   const profileMessageEl = document.getElementById('profileMessage');
+  const profileTitleEl = document.getElementById('profileTitle');
+  const profileHelpTextEl = document.getElementById('profileHelpText');
+  const buyRenameTicketBtn = document.getElementById('buyRenameTicket');
   const profileDetectedDeviceEl = document.getElementById('profileDetectedDevice');
   const profileNameLabelEl = document.getElementById('profileNameLabel');
   const profileDeviceLabelEl = document.getElementById('profileDeviceLabel');
@@ -3265,6 +3276,9 @@
   const SECTOR_KEY = 'csillagvedo_selected_sector_v1';
   const SETTINGS_KEY = 'csillagvedo_settings_v1';
   const RETENTION_KEY = 'csillagvedo_retention_v1';
+  const RENAME_TICKET_KEY = 'csillagvedo_rename_ticket_pending_v1';
+  const RENAME_TICKET_PRICE = 15000;
+  const TARGET_TEST_RESET_PREFIX = 'csillagvedo_target_test_windows_reset_v1_';
   const BOSS_COIN_BOOST_KEY = 'csillagvedo_boss_coin_boost_until_v1';
   const BOSS_COIN_BOOST_MS = 5 * 60 * 1000;
   function loadBossCoinBoostUntil() {
@@ -3348,44 +3362,44 @@
     sentinel: {
       name: 'Őrszem', speed: 7, fireRate: 22, w: 46, h: 46,
       symbol: '◆', color: '#00ffff', weapon: 'pulse', weaponName: 'Pulzuslézer',
-      ability: 'emp', abilityName: 'EMP-pajzs', abilityCooldown: 720,
+      ability: 'emp', abilityName: 'EMP-pajzs', abilityCooldown: 600,
       stats: 'Sebesség: normál • Pontos energialövések • Képesség: EMP Nova – lövedéktisztítás + EMP sebzés + rövid védelem'
     },
     lightning: {
-      name: 'Villám', speed: 10.2, fireRate: 8, w: 40, h: 42,
+      name: 'Villám', speed: 6.8, fireRate: 34, w: 40, h: 42,
       symbol: '➤', color: '#ffee55', weapon: 'ion', weaponName: 'Ion gépágyú',
-      ability: 'overdrive', abilityName: 'Túlhajtás', abilityCooldown: 480,
-      stats: 'Sebesség: nagyon gyors • Gyors iontűz • Képesség: Villámroham – extrém gyors mozgás + brutális iontűz + oldallövések'
+      ability: 'overdrive', abilityName: 'Túlhajtás', abilityCooldown: 600,
+      stats: 'Sebesség és tűztempó: Nova-szint • Ion gépágyú • Képesség: Villámroham – rövid gyorsítás + oldalsó ionlövések'
     },
     titan: {
       name: 'Titán', speed: 6, fireRate: 30, w: 54, h: 50,
       symbol: '⬢', color: '#ff8844', weapon: 'plasma', weaponName: 'Plazmaágyú',
-      ability: 'fortress', abilityName: 'Erőd-pajzs', abilityCooldown: 780,
+      ability: 'fortress', abilityName: 'Erőd-pajzs', abilityCooldown: 600,
       stats: 'Sebesség: lassabb • Nagy plazmasebzés • Képesség: Erőd Protokoll – lövedéktisztítás + 2 pajzstöltet + védelem'
     },
     magyar: {
       name: 'Magyar Pilóta', speed: 7.6, fireRate: 18, w: 42, h: 50,
       symbol: '🎯', color: '#55ff99', weapon: 'marksman', weaponName: 'Precíziós lézer',
-      ability: 'focus', abilityName: 'Célzási fókusz', abilityCooldown: 720,
+      ability: 'focus', abilityName: 'Célzási fókusz', abilityCooldown: 600,
       stats: 'Lövész • Gyors, pontos tűz • Képesség: Mesterlövész Idő – nagyon nagy sebzés + gyors precíziós tűz'
     },
     falcon: {
       name: 'Sólyom', speed: 7.9, fireRate: 20, w: 42, h: 44,
       symbol: '✦', color: '#ff66dd', weapon: 'scatter', weaponName: 'Szórólézer',
-      ability: 'wingstorm', abilityName: 'Szárnyvihar', abilityCooldown: 690,
+      ability: 'wingstorm', abilityName: 'Szárnyvihar', abilityCooldown: 600,
       stats: 'Sebesség: gyors • Széles szórólézer • Képesség: Szárnyvihar – négy extra szárnylöveg hosszabb ideig'
     },
     phantom: {
       name: 'Fantom', speed: 8.2, fireRate: 27, w: 38, h: 42,
       symbol: '◇', color: '#a98cff', weapon: 'rail', weaponName: 'Sínágyú',
-      ability: 'cloak', abilityName: 'Fázisálca', abilityCooldown: 750,
+      ability: 'cloak', abilityName: 'Fázisálca', abilityCooldown: 600,
       stats: 'Sebesség: gyors • Lassabb, nagy sebzésű sínlövés • Képesség: Fázislépés – sérthetetlenség + extra sebesség + erősebb sínágyú'
     },
     nova: {
-      name: 'Nova', speed: 6.8, fireRate: 19, w: 48, h: 48,
+      name: 'Nova', speed: 6.8, fireRate: 34, w: 48, h: 48,
       symbol: '✺', color: '#66aaff', weapon: 'nova', weaponName: 'Nova-sugár',
-      ability: 'reactorburst', abilityName: 'Reaktor-kitörés', abilityCooldown: 780,
-      stats: 'Sebesség: közepes • Stabil kettős energiatűz • Képesség: Reaktor-kitörés – rövidebb max tűzerő + mérsékelt gyorsítás + energialökés'
+      ability: 'reactorburst', abilityName: 'Reaktor-kitörés', abilityCooldown: 600,
+      stats: 'Sebesség: közepes • Lassú, nehéz kettős energiatűz • Képesség: Reaktor-kitörés – csak enyhe tűzgyorsítás + energialökés'
     }
   };
   const SHOP_MAX_LEVELS = { lives: 2, fire: 2, shield: 3, engine: 3, reactor: 3, armor: 2, salvage: 3, rapid: 4, precision: 3, powerfind: 3, waveguard: 3 };
@@ -3428,6 +3442,8 @@
   let selectedSector = loadSelectedSector();
   let settings = loadSettings();
   let retention = loadRetention();
+  let profileMode = 'create';
+  let renameTicketPending = loadRenameTicketPending();
   let bossCoinBoostUntil = loadBossCoinBoostUntil();
   let retentionToastTimer = null;
   muted = !!settings.muted;
@@ -3452,7 +3468,7 @@
     powerLevel: 1,
     invuln: 0,
     flameFrame: 0,
-    abilityCooldown: 0,
+    abilityCooldown: 600,
     abilityTimer: 0,
     shieldCharges: 0,
     pickupRapidTimer: 0,
@@ -3653,6 +3669,8 @@
       createdAt: onlineAccount.createdAt
     };
     savePlayerProfile(playerProfile);
+    applyTargetedTestWindowsEconomyReset(playerProfile);
+    updateRenameTicketUI();
     updateProfileUI();
     updateSectorUI();
   }
@@ -3867,6 +3885,96 @@
     return { spaced, compact, tokens };
   }
 
+
+  function loadRenameTicketPending() {
+    try { return localStorage.getItem(RENAME_TICKET_KEY) === '1'; } catch (err) { return false; }
+  }
+
+  function saveRenameTicketPending(value) {
+    renameTicketPending = !!value;
+    try {
+      if (renameTicketPending) localStorage.setItem(RENAME_TICKET_KEY, '1');
+      else localStorage.removeItem(RENAME_TICKET_KEY);
+    } catch (err) {}
+    updateRenameTicketUI();
+  }
+
+  function updateRenameTicketUI() {
+    if (!buyRenameTicketBtn) return;
+    if (renameTicketPending) {
+      buyRenameTicketBtn.disabled = true;
+      buyRenameTicketBtn.textContent = '🎟️ JEGY MEGVÉVE • KÖVETKEZŐ STARTNÁL NÉVVÁLTÁS';
+      return;
+    }
+    if (!playerProfile) {
+      buyRenameTicketBtn.disabled = true;
+      buyRenameTicketBtn.textContent = '🎟️ ELŐBB HOZZ LÉTRE PROFILT';
+      return;
+    }
+    buyRenameTicketBtn.disabled = coins < RENAME_TICKET_PRICE;
+    buyRenameTicketBtn.textContent = coins >= RENAME_TICKET_PRICE
+      ? '🎟️ MEGVESZEM • 15 000 🪙'
+      : '🔒 15 000 🪙 SZÜKSÉGES';
+  }
+
+  function applyTargetedTestWindowsEconomyReset(profile) {
+    if (!profile) return false;
+    const name = String(profile.name || '').trim().toLocaleLowerCase('hu-HU');
+    const device = String(profile.deviceLabel || '').trim().toLocaleLowerCase('hu-HU');
+    if (name !== 'teszt' || device !== 'windows pc') return false;
+    const resetId = String(profile.id || 'teszt-windows-pc').replace(/[^a-z0-9_-]/gi, '').slice(0, 80);
+    const key = TARGET_TEST_RESET_PREFIX + resetId;
+    try {
+      if (localStorage.getItem(key) === 'done') return false;
+      coins = 0;
+      for (const type of Object.keys(SHOP_MAX_LEVELS)) {
+        shopUpgrades[type] = Math.floor(Math.max(0, Number(shopUpgrades[type]) || 0) / 2);
+      }
+      saveCoins();
+      saveShopUpgrades();
+      updateCoinDisplays();
+      updateShopUI();
+      localStorage.setItem(key, 'done');
+      return true;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  async function renameOnlineProfile(name) {
+    if (!onlineAvailable || !onlineAccount) return null;
+    setGlobalConnectionState('connecting', 'Globális névváltás mentése...');
+    try {
+      const data = await apiJson('/api/rename', { method: 'POST', body: { name } });
+      applyOnlineAccount(data.account);
+      if (Array.isArray(data.leaderboard)) {
+        leaderboard = data.leaderboard.map(row => ({
+          id: String(row.id),
+          name: String(row.name || '').slice(0, 16),
+          deviceLabel: String(row.deviceLabel || 'Ismeretlen eszköz'),
+          bestWave: Math.max(1, Number.parseInt(row.bestWave, 10) || 1),
+          bestScore: Math.max(0, Number.parseInt(row.bestScore, 10) || 0),
+          updatedAt: Number(row.updatedAt) || 0
+        }));
+        saveLeaderboard();
+        renderLeaderboard();
+      } else {
+        await refreshGlobalLeaderboard();
+      }
+      setGlobalConnectionState('online', 'Névváltás elmentve • ugyanaz a globális account');
+      return true;
+    } catch (err) {
+      if (err.status === 400 || err.status === 409) {
+        profileMessageEl.textContent = err.message;
+        setGlobalConnectionState('online', 'A szerver elérhető • válassz másik nevet.');
+        return false;
+      }
+      setGlobalConnectionState('offline', 'A névváltás most nem menthető. Próbáld újra online kapcsolatnál.');
+      profileMessageEl.textContent = 'A globális névváltáshoz online kapcsolat szükséges.';
+      return null;
+    }
+  }
+
   function validatePilotName(name) {
     const raw = String(name || '').trim();
     if (raw.length < 2) return { ok: false, message: 'Adj meg legalább 2 karakteres pilótanevet.' };
@@ -3953,11 +4061,21 @@
     }
   }
 
-  function setProfileOpen(open) {
+  function setProfileOpen(open, mode = 'create') {
+    profileMode = mode === 'rename' ? 'rename' : 'create';
     profileOverlay.style.display = open ? 'flex' : 'none';
     if (open) {
       profileMessageEl.textContent = '';
       playerNameInput.value = '';
+      if (profileMode === 'rename') {
+        profileTitleEl.textContent = '🎟️ VÁLASSZ ÚJ NEVET';
+        profileHelpTextEl.textContent = 'A Névváltó jegyed most aktiválódik. Ugyanaz az account és leaderboard rekord marad, csak a globális neved változik meg.';
+        saveProfileBtn.textContent = 'ÚJ NÉV MENTÉSE';
+      } else {
+        profileTitleEl.textContent = 'HOZD LÉTRE AZ ACCOUNTOD';
+        profileHelpTextEl.textContent = 'A név a szerveroldali profilodhoz rögzül. Ugyanebben a böngészőben frissítés után is ugyanaz az account töltődik vissza.';
+        saveProfileBtn.textContent = 'PROFIL RÖGZÍTÉSE';
+      }
       updateProfileUI();
       setTimeout(() => playerNameInput.focus(), 0);
     }
@@ -4742,6 +4860,7 @@
 
   function updateShopUI() {
     updateCoinDisplays();
+    updateRenameTicketUI();
     const configs = [
       { type: 'lives', levelEl: 'lifeUpgradeLevel', buttonEl: 'buyLifeUpgrade', progressEl: 'lifeUpgradeProgress' },
       { type: 'fire', levelEl: 'fireUpgradeLevel', buttonEl: 'buyFireUpgrade', progressEl: 'fireUpgradeProgress' },
@@ -4827,8 +4946,51 @@
   document.getElementById('buyPowerfindUpgrade').addEventListener('click', () => buyUpgrade('powerfind'));
   document.getElementById('buyWaveguardUpgrade').addEventListener('click', () => buyUpgrade('waveguard'));
 
+  if (buyRenameTicketBtn) buyRenameTicketBtn.addEventListener('click', () => {
+    if (!playerProfile) {
+      shopMessageEl.textContent = 'Előbb hozz létre globális profilt.';
+      updateRenameTicketUI();
+      return;
+    }
+    if (renameTicketPending) {
+      shopMessageEl.textContent = 'Már van egy felhasználatlan Névváltó jegyed.';
+      return;
+    }
+    if (coins < RENAME_TICKET_PRICE) {
+      shopMessageEl.textContent = 'Nincs elég coinod. A Névváltó jegy ára 15 000 coin.';
+      return;
+    }
+    coins -= RENAME_TICKET_PRICE;
+    saveCoins();
+    saveRenameTicketPending(true);
+    updateCoinDisplays();
+    updateShopUI();
+    shopMessageEl.textContent = '🎟️ Névváltó jegy megvéve. A következő játék indításakor kötelező új nevet választanod.';
+  });
+
+  function isShipTemporarilyLocked(shipId) {
+    return !!(SHIP_CONFIGS[shipId] && SHIP_CONFIGS[shipId].locked);
+  }
+
+  function fallbackUnlockedShip() {
+    if (SHIP_CONFIGS.sentinel && !isShipTemporarilyLocked('sentinel')) return 'sentinel';
+    if (SHIP_CONFIGS.magyar && !isShipTemporarilyLocked('magyar')) return 'magyar';
+    return Object.keys(SHIP_CONFIGS).find(id => !isShipTemporarilyLocked(id)) || 'sentinel';
+  }
+
+  function forceLockedShipMigration() {
+    try {
+      const saved = localStorage.getItem(SHIP_KEY);
+      if (saved && isShipTemporarilyLocked(saved)) {
+        localStorage.setItem(SHIP_KEY, fallbackUnlockedShip());
+      }
+    } catch (err) {}
+  }
+  forceLockedShipMigration();
+
   function loadSelectedShip() {
-    return 'magyar';
+    const preferred = 'magyar';
+    return isShipTemporarilyLocked(preferred) ? fallbackUnlockedShip() : preferred;
   }
 
   function saveSelectedShip() {
@@ -4838,6 +5000,10 @@
   }
 
   function applySelectedShip() {
+    if (!SHIP_CONFIGS[selectedShip] || isShipTemporarilyLocked(selectedShip)) {
+      selectedShip = fallbackUnlockedShip();
+      saveSelectedShip();
+    }
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
     player.w = cfg.w;
     player.h = cfg.h;
@@ -4864,7 +5030,7 @@
   }
 
   function selectShip(shipId) {
-    if (!SHIP_CONFIGS[shipId] || state === 'playing') return;
+    if (!SHIP_CONFIGS[shipId] || isShipTemporarilyLocked(shipId) || state === 'playing') return;
     selectedShip = shipId;
     saveSelectedShip();
     applySelectedShip();
@@ -5745,7 +5911,15 @@
 
   startBtn.addEventListener('click', async () => {
     if (!playerProfile) {
-      setProfileOpen(true);
+      setProfileOpen(true, 'create');
+      return;
+    }
+    if (renameTicketPending) {
+      if (!onlineAvailable || !onlineAccount) {
+        await bootstrapOnlineAccount();
+      }
+      setProfileOpen(true, 'rename');
+      if (!onlineAvailable || !onlineAccount) profileMessageEl.textContent = 'A Névváltó jegy használatához online Global Command kapcsolat szükséges.';
       return;
     }
     unlockAudio();
@@ -5765,6 +5939,29 @@
 
   saveProfileBtn.addEventListener('click', async () => {
     const cleanName = String(playerNameInput.value || '').trim().replace(/\s+/g, ' ').slice(0, 16);
+    if (profileMode === 'rename') {
+      const nameCheck = validatePilotName(cleanName);
+      if (!nameCheck.ok) {
+        profileMessageEl.textContent = nameCheck.message;
+        playerNameInput.select();
+        return;
+      }
+      if (!onlineAvailable || !onlineAccount) {
+        profileMessageEl.textContent = 'A globális névváltáshoz online kapcsolat szükséges.';
+        return;
+      }
+      saveProfileBtn.disabled = true;
+      saveProfileBtn.textContent = 'NÉVVÁLTÁS MENTÉSE...';
+      const renamed = await renameOnlineProfile(cleanName);
+      saveProfileBtn.disabled = false;
+      saveProfileBtn.textContent = 'ÚJ NÉV MENTÉSE';
+      if (renamed !== true) return;
+      saveRenameTicketPending(false);
+      setProfileOpen(false, 'create');
+      recordLeaderboardProgress();
+      continueStartFlow();
+      return;
+    }
     const nameCheck = validatePilotName(cleanName);
     if (!nameCheck.ok) {
       profileMessageEl.textContent = nameCheck.message;
@@ -5857,14 +6054,15 @@
   }
 
   function effectiveAbilityCooldown(cfg) {
-    const reduction = Math.min(0.30, (shopUpgrades.reactor || 0) * 0.10);
-    return Math.max(300, Math.round((cfg.abilityCooldown || 720) * (1 - reduction)));
+    const reactorLevel = Math.max(0, Math.min(3, shopUpgrades.reactor || 0));
+    const cooldownByLevel = [600, 480, 360, 240]; // 10s > 8s > 6s > 4s
+    return cooldownByLevel[reactorLevel];
   }
 
   function effectivePlayerSpeed() {
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
     let speed = player.speed;
-    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') speed += 4.8;
+    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') speed += 3.2;
     if (player.abilityTimer > 0 && cfg.ability === 'cloak') speed += 1.4;
     if (player.pickupBerserkTimer > 0) speed += 1.4;
     return speed;
@@ -5883,9 +6081,9 @@
   function currentFireRate() {
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
     let rate = player.fireRate;
-    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') rate *= 0.25;
+    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') rate *= 0.62;
     if (player.abilityTimer > 0 && cfg.ability === 'focus') rate *= 0.58;
-    if (player.abilityTimer > 0 && cfg.ability === 'reactorburst') rate *= 0.65;
+    if (player.abilityTimer > 0 && cfg.ability === 'reactorburst') rate *= 0.90;
     if (player.pickupRapidTimer > 0) rate *= 0.60;
     if (player.pickupBerserkTimer > 0) rate *= 0.42;
     rate *= Math.max(0.72, 1 - (shopUpgrades.rapid || 0) * 0.06);
@@ -5930,7 +6128,7 @@
       showRetentionToast('◆ ŐRSZEM • EMP NOVA');
     } else if (cfg.ability === 'overdrive') {
       // VILLÁM – VILLÁMROHAM: extrém sebesség és gépágyú-tűz.
-      player.abilityTimer = 360;
+      player.abilityTimer = 120;
       spawnParticles(cx, cy, '#ffee55', 38);
       showRetentionToast('➤ VILLÁM • VILLÁMROHAM');
     } else if (cfg.ability === 'fortress') {
@@ -5959,13 +6157,13 @@
       showRetentionToast('◇ FANTOM • FÁZISLÉPÉS');
     } else if (cfg.ability === 'reactorburst') {
       // NOVA – REAKTOR KITÖRÉS: erős, de rövidebb és kevésbé automatikus pályatakarítás.
-      player.abilityTimer = 210;
+      player.abilityTimer = 150;
       enemyBullets = [];
       for (const en of enemies) {
         if (en.dying || en.hp <= 0) continue;
         en.hp = Math.max(1, en.hp - (en.type === 'boss' ? 4 : 1));
       }
-      spawnParticles(cx, cy, '#66aaff', 38);
+      spawnParticles(cx, cy, '#66aaff', 34);
       showRetentionToast('✺ NOVA • REAKTOR KITÖRÉS');
     }
 
@@ -6022,7 +6220,7 @@
 
     if (weapon === 'ion') {
       // Villám: gyors ion-gépágyú, keskeny és nagyon gyors lövedékekkel.
-      const ion = { w: 3, h: 13, vy: -16, damage: 1, color: '#ffee55', kind: 'ion' };
+      const ion = { w: 3, h: 14, vy: -18, damage: 1, color: '#ffee55', kind: 'ion' };
       if (level === 1) {
         pushPlayerBullet(cx - 1.5, player.y, ion);
       } else if (level === 2) {
@@ -6188,10 +6386,8 @@
       }
       if (player.abilityTimer > 0 && cfg.ability === 'overdrive') {
         const cx = player.x + player.w/2;
-        pushPlayerBullet(cx - 19, player.y + 16, { w:3, h:10, vy:-14.5, vx:-2.2, damage:1, color:'#fff27a', kind:'overdrive' });
-        pushPlayerBullet(cx - 8, player.y + 10, { w:4, h:12, vy:-15.2, vx:-0.65, damage:2, color:'#ffffff', kind:'overdrive' });
-        pushPlayerBullet(cx + 4, player.y + 10, { w:4, h:12, vy:-15.2, vx:0.65, damage:2, color:'#ffffff', kind:'overdrive' });
-        pushPlayerBullet(cx + 16, player.y + 16, { w:3, h:10, vy:-14.5, vx:2.2, damage:1, color:'#fff27a', kind:'overdrive' });
+        pushPlayerBullet(cx - 13, player.y + 12, { w:3, h:10, vy:-14.2, vx:-1.25, damage:1, color:'#fff27a', kind:'overdrive' });
+        pushPlayerBullet(cx + 10, player.y + 12, { w:3, h:10, vy:-14.2, vx:1.25, damage:1, color:'#fff27a', kind:'overdrive' });
       }
       playShoot(cfg.weapon);
     }
@@ -6781,8 +6977,8 @@
           player.shieldCharges = Math.min(3, (player.shieldCharges || 0) + 1);
           showRetentionToast('🛡️ PAJZSTÖLTET');
         } else if (p.type === 'ability') {
-          player.abilityCooldown = Math.max(0, player.abilityCooldown - 360);
-          showRetentionToast('⚡ KÉPESSÉG TÖLTÉS -6 MP');
+          player.abilityCooldown = Math.max(0, player.abilityCooldown - 120);
+          showRetentionToast('⚡ KÉPESSÉG TÖLTÉS -2 MP');
         } else if (p.type === 'rapid') {
           player.pickupRapidTimer = Math.max(player.pickupRapidTimer, 600);
           showRetentionToast('⚙️ GYORSÍTÓ • 10 MP');
@@ -8098,9 +8294,11 @@
     draw(); // render every available frame - uncapped
   }
 
+  applyTargetedTestWindowsEconomyReset(playerProfile);
   updateCoinDisplays();
   updateBossCoinBoostHud();
   updateShopUI();
+  updateRenameTicketUI();
   applySelectedShip();
   updateShipUI();
   updateProfileUI();
