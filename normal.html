@@ -2237,6 +2237,42 @@
         <div class="shopProgress"><i id="salvageUpgradeProgress"></i></div>
         <button id="buySalvageUpgrade"></button>
       </article>
+
+      <article class="shopItem">
+        <div class="shopItemIcon">⚙️</div>
+        <div class="shopItemTitle">Tűzvezérlő gyorsító</div>
+        <div class="shopItemDesc">Szintenként gyorsabbá teszi az alap fegyverek tüzelési ciklusát. Maximum 4 szint.</div>
+        <div class="shopLevelRow"><span>FEJLESZTÉSI SZINT</span><span id="rapidUpgradeLevel" class="shopLevelValue"></span></div>
+        <div class="shopProgress"><i id="rapidUpgradeProgress"></i></div>
+        <button id="buyRapidUpgrade"></button>
+      </article>
+
+      <article class="shopItem">
+        <div class="shopItemIcon">🎯</div>
+        <div class="shopItemTitle">Precíziós lőszer</div>
+        <div class="shopItemDesc">Szintenként 8% esélyt ad arra, hogy egy játékoslövedék +1 extra sebzést okozzon.</div>
+        <div class="shopLevelRow"><span>FEJLESZTÉSI SZINT</span><span id="precisionUpgradeLevel" class="shopLevelValue"></span></div>
+        <div class="shopProgress"><i id="precisionUpgradeProgress"></i></div>
+        <button id="buyPrecisionUpgrade"></button>
+      </article>
+
+      <article class="shopItem">
+        <div class="shopItemIcon">📦</div>
+        <div class="shopItemTitle">Ellátmány-kereső</div>
+        <div class="shopItemDesc">Megnöveli annak esélyét, hogy a legyőzött ellenfelek powerupot dobjanak.</div>
+        <div class="shopLevelRow"><span>FEJLESZTÉSI SZINT</span><span id="powerfindUpgradeLevel" class="shopLevelValue"></span></div>
+        <div class="shopProgress"><i id="powerfindUpgradeProgress"></i></div>
+        <button id="buyPowerfindUpgrade"></button>
+      </article>
+
+      <article class="shopItem">
+        <div class="shopItemIcon">🛡️</div>
+        <div class="shopItemTitle">Hullámpajzs</div>
+        <div class="shopItemDesc">Minden új hullám kezdetén hosszabb sérthetetlenségi időt biztosít. Maximum 3 szint.</div>
+        <div class="shopLevelRow"><span>FEJLESZTÉSI SZINT</span><span id="waveguardUpgradeLevel" class="shopLevelValue"></span></div>
+        <div class="shopProgress"><i id="waveguardUpgradeProgress"></i></div>
+        <button id="buyWaveguardUpgrade"></button>
+      </article>
     </div>
 
     <div id="shopMessage">Válassz fejlesztést a hangárból.</div>
@@ -2968,24 +3004,24 @@
   const SETTINGS_KEY = 'csillagvedo_settings_v1';
   const RETENTION_KEY = 'csillagvedo_retention_v1';
   const DAILY_MISSION_POOL = [
-    { id:'kills30', type:'kills', target:30, title:'Rajritkítás', desc:'Lőj le 30 ellenséget.', coins:45, xp:55 },
-    { id:'kills60', type:'kills', target:60, title:'Flottatisztítás', desc:'Lőj le 60 ellenséget.', coins:80, xp:85 },
-    { id:'wave8', type:'wave', target:8, title:'Mélyrepülés', desc:'Érd el legalább a 8. hullámot egy bevetésen.', coins:55, xp:70 },
-    { id:'wave12', type:'wave', target:12, title:'Frontáttörés', desc:'Érd el legalább a 12. hullámot egy bevetésen.', coins:90, xp:100 },
-    { id:'ability5', type:'ability', target:5, title:'Taktikai rendszer', desc:'Használd a hajóképességedet 5 alkalommal.', coins:40, xp:50 },
-    { id:'ability9', type:'ability', target:9, title:'Reaktormester', desc:'Használd a hajóképességedet 9 alkalommal.', coins:65, xp:75 },
-    { id:'score600', type:'score', target:600, title:'Pontvadász', desc:'Szerezz legalább 600 pontot egy bevetésen.', coins:50, xp:60 },
-    { id:'score1200', type:'score', target:1200, title:'Ászpilóta', desc:'Szerezz legalább 1200 pontot egy bevetésen.', coins:95, xp:105 },
-    { id:'boss1', type:'boss', target:1, title:'Napi főcélpont', desc:'Győzz le 1 bosst.', coins:100, xp:120 }
+    { id:'kills30', type:'kills', target:30, title:'Rajritkítás', desc:'Lőj le 30 ellenséget.', coins:14, xp:55 },
+    { id:'kills60', type:'kills', target:60, title:'Flottatisztítás', desc:'Lőj le 60 ellenséget.', coins:24, xp:85 },
+    { id:'wave8', type:'wave', target:8, title:'Mélyrepülés', desc:'Érd el legalább a 8. hullámot egy bevetésen.', coins:16, xp:70 },
+    { id:'wave12', type:'wave', target:12, title:'Frontáttörés', desc:'Érd el legalább a 12. hullámot egy bevetésen.', coins:27, xp:100 },
+    { id:'ability5', type:'ability', target:5, title:'Taktikai rendszer', desc:'Használd a hajóképességedet 5 alkalommal.', coins:12, xp:50 },
+    { id:'ability9', type:'ability', target:9, title:'Reaktormester', desc:'Használd a hajóképességedet 9 alkalommal.', coins:20, xp:75 },
+    { id:'score600', type:'score', target:600, title:'Pontvadász', desc:'Szerezz legalább 600 pontot egy bevetésen.', coins:15, xp:60 },
+    { id:'score1200', type:'score', target:1200, title:'Ászpilóta', desc:'Szerezz legalább 1200 pontot egy bevetésen.', coins:28, xp:105 },
+    { id:'boss1', type:'boss', target:1, title:'Napi főcélpont', desc:'Győzz le 1 bosst.', coins:30, xp:120 }
   ];
   const ACHIEVEMENT_DEFS = [
-    { id:'boss1', title:'Első trófea', desc:'Győzd le az első bossodat.', coins:70, xp:80, value: r => r.bossKills, target:1 },
-    { id:'wave10', title:'Frontvonal', desc:'Érd el a 10. hullámot.', coins:90, xp:100, value: r => Math.max(r.bestWave || 1, playerBestWave()), target:10 },
-    { id:'wave25', title:'Veterán', desc:'Érd el a 25. hullámot.', coins:180, xp:180, value: r => Math.max(r.bestWave || 1, playerBestWave()), target:25 },
-    { id:'kills100', title:'Száz célpont', desc:'Lőj le összesen 100 ellenséget.', coins:110, xp:110, value: r => r.totalKills, target:100 },
-    { id:'kills500', title:'Flotta-romboló', desc:'Lőj le összesen 500 ellenséget.', coins:300, xp:260, value: r => r.totalKills, target:500 },
-    { id:'ability25', title:'Képességspecialista', desc:'Használj aktív képességet összesen 25 alkalommal.', coins:130, xp:130, value: r => r.totalAbilityUses, target:25 },
-    { id:'runs10', title:'Nem adom fel', desc:'Indíts el összesen 10 bevetést.', coins:100, xp:100, value: r => r.totalRuns, target:10 }
+    { id:'boss1', title:'Első trófea', desc:'Győzd le az első bossodat.', coins:20, xp:80, value: r => r.bossKills, target:1 },
+    { id:'wave10', title:'Frontvonal', desc:'Érd el a 10. hullámot.', coins:27, xp:100, value: r => Math.max(r.bestWave || 1, playerBestWave()), target:10 },
+    { id:'wave25', title:'Veterán', desc:'Érd el a 25. hullámot.', coins:50, xp:180, value: r => Math.max(r.bestWave || 1, playerBestWave()), target:25 },
+    { id:'kills100', title:'Száz célpont', desc:'Lőj le összesen 100 ellenséget.', coins:30, xp:110, value: r => r.totalKills, target:100 },
+    { id:'kills500', title:'Flotta-romboló', desc:'Lőj le összesen 500 ellenséget.', coins:80, xp:260, value: r => r.totalKills, target:500 },
+    { id:'ability25', title:'Képességspecialista', desc:'Használj aktív képességet összesen 25 alkalommal.', coins:35, xp:130, value: r => r.totalAbilityUses, target:25 },
+    { id:'runs10', title:'Nem adom fel', desc:'Indíts el összesen 10 bevetést.', coins:30, xp:100, value: r => r.totalRuns, target:10 }
   ];
   const SECTOR_CONFIGS = [
     { id: 1, name: 'Peremvidék', icon: '🌌', startWave: 1,  desc: 'Az első védelmi zóna. Stabil kezdőszektor.' },
@@ -3039,8 +3075,21 @@
       stats: 'Sebesség: közepes • Erős kettős energiatűz • Képesség: Reaktor-kitörés – max tűzerő és gyorsabb lövés rövid időre'
     }
   };
-  const SHOP_MAX_LEVELS = { lives: 2, fire: 2, shield: 3, engine: 3, reactor: 3, armor: 2, salvage: 3 };
-  const SHOP_BASE_PRICES = { lives: 80, fire: 120, shield: 60, engine: 100, reactor: 140, armor: 110, salvage: 90 };
+  const SHOP_MAX_LEVELS = { lives: 2, fire: 2, shield: 3, engine: 3, reactor: 3, armor: 2, salvage: 3, rapid: 4, precision: 3, powerfind: 3, waveguard: 3 };
+  const SHOP_LEVEL_PRICES = [2000, 5000, 8000, 12000];
+  const ECONOMY_RESET_KEY = 'csillagvedo_economy_reset_2026_08_v1';
+  function applyOneTimeEconomyReset() {
+    try {
+      if (localStorage.getItem(ECONOMY_RESET_KEY) === 'done') return;
+      localStorage.setItem(COIN_KEY, '0');
+      localStorage.setItem(SHOP_KEY, JSON.stringify({
+        lives:0, fire:0, shield:0, engine:0, reactor:0, armor:0,
+        salvage:0, rapid:0, precision:0, powerfind:0, waveguard:0
+      }));
+      localStorage.setItem(ECONOMY_RESET_KEY, 'done');
+    } catch (err) {}
+  }
+  applyOneTimeEconomyReset();
   let highScore = loadHighScore();
   let coins = loadCoins();
   let shopUpgrades = loadShopUpgrades();
@@ -4109,7 +4158,7 @@
       retention.xp -= pilotXpNeeded();
       retention.level++;
       levelsGained++;
-      const levelReward = 20 + retention.level * 5;
+      const levelReward = 6 + retention.level * 2;
       rewardCoins += levelReward;
       addCoins(levelReward);
     }
@@ -4171,7 +4220,7 @@
 
   function dailyRewardFor(streak) {
     const capped = Math.min(7, Math.max(1, streak));
-    return { coins: 15 + capped * 7, xp: 25 + capped * 8 };
+    return { coins: 4 + capped * 2, xp: 25 + capped * 8 };
   }
 
   function claimDailyReward() {
@@ -4309,7 +4358,7 @@
   }
 
   function loadShopUpgrades() {
-    const fallback = { lives: 0, fire: 0, shield: 0, engine: 0, reactor: 0, armor: 0, salvage: 0 };
+    const fallback = { lives: 0, fire: 0, shield: 0, engine: 0, reactor: 0, armor: 0, salvage: 0, rapid: 0, precision: 0, powerfind: 0, waveguard: 0 };
     try {
       const raw = localStorage.getItem(SHOP_KEY);
       if (!raw) return fallback;
@@ -4321,7 +4370,11 @@
         engine: Math.max(0, Math.min(SHOP_MAX_LEVELS.engine, Number.parseInt(data.engine, 10) || 0)),
         reactor: Math.max(0, Math.min(SHOP_MAX_LEVELS.reactor, Number.parseInt(data.reactor, 10) || 0)),
         armor: Math.max(0, Math.min(SHOP_MAX_LEVELS.armor, Number.parseInt(data.armor, 10) || 0)),
-        salvage: Math.max(0, Math.min(SHOP_MAX_LEVELS.salvage, Number.parseInt(data.salvage, 10) || 0))
+        salvage: Math.max(0, Math.min(SHOP_MAX_LEVELS.salvage, Number.parseInt(data.salvage, 10) || 0)),
+        rapid: Math.max(0, Math.min(SHOP_MAX_LEVELS.rapid, Number.parseInt(data.rapid, 10) || 0)),
+        precision: Math.max(0, Math.min(SHOP_MAX_LEVELS.precision, Number.parseInt(data.precision, 10) || 0)),
+        powerfind: Math.max(0, Math.min(SHOP_MAX_LEVELS.powerfind, Number.parseInt(data.powerfind, 10) || 0)),
+        waveguard: Math.max(0, Math.min(SHOP_MAX_LEVELS.waveguard, Number.parseInt(data.waveguard, 10) || 0))
       };
     } catch (err) {
       return fallback;
@@ -4349,8 +4402,8 @@
   }
 
   function shopPrice(type) {
-    const level = shopUpgrades[type];
-    return SHOP_BASE_PRICES[type] * (level + 1);
+    const level = Math.max(0, shopUpgrades[type] || 0);
+    return SHOP_LEVEL_PRICES[Math.min(level, SHOP_LEVEL_PRICES.length - 1)];
   }
 
   function updateShopUI() {
@@ -4362,7 +4415,11 @@
       { type: 'engine', levelEl: 'engineUpgradeLevel', buttonEl: 'buyEngineUpgrade', progressEl: 'engineUpgradeProgress' },
       { type: 'reactor', levelEl: 'reactorUpgradeLevel', buttonEl: 'buyReactorUpgrade', progressEl: 'reactorUpgradeProgress' },
       { type: 'armor', levelEl: 'armorUpgradeLevel', buttonEl: 'buyArmorUpgrade', progressEl: 'armorUpgradeProgress' },
-      { type: 'salvage', levelEl: 'salvageUpgradeLevel', buttonEl: 'buySalvageUpgrade', progressEl: 'salvageUpgradeProgress' }
+      { type: 'salvage', levelEl: 'salvageUpgradeLevel', buttonEl: 'buySalvageUpgrade', progressEl: 'salvageUpgradeProgress' },
+      { type: 'rapid', levelEl: 'rapidUpgradeLevel', buttonEl: 'buyRapidUpgrade', progressEl: 'rapidUpgradeProgress' },
+      { type: 'precision', levelEl: 'precisionUpgradeLevel', buttonEl: 'buyPrecisionUpgrade', progressEl: 'precisionUpgradeProgress' },
+      { type: 'powerfind', levelEl: 'powerfindUpgradeLevel', buttonEl: 'buyPowerfindUpgrade', progressEl: 'powerfindUpgradeProgress' },
+      { type: 'waveguard', levelEl: 'waveguardUpgradeLevel', buttonEl: 'buyWaveguardUpgrade', progressEl: 'waveguardUpgradeProgress' }
     ];
     for (const cfg of configs) {
       const level = shopUpgrades[cfg.type];
@@ -4431,6 +4488,10 @@
   document.getElementById('buyReactorUpgrade').addEventListener('click', () => buyUpgrade('reactor'));
   document.getElementById('buyArmorUpgrade').addEventListener('click', () => buyUpgrade('armor'));
   document.getElementById('buySalvageUpgrade').addEventListener('click', () => buyUpgrade('salvage'));
+  document.getElementById('buyRapidUpgrade').addEventListener('click', () => buyUpgrade('rapid'));
+  document.getElementById('buyPrecisionUpgrade').addEventListener('click', () => buyUpgrade('precision'));
+  document.getElementById('buyPowerfindUpgrade').addEventListener('click', () => buyUpgrade('powerfind'));
+  document.getElementById('buyWaveguardUpgrade').addEventListener('click', () => buyUpgrade('waveguard'));
 
   function loadSelectedShip() {
     try {
@@ -4631,8 +4692,8 @@
 
   function bossCombatPhase(en) {
     const ratio = en.maxHp > 0 ? en.hp / en.maxHp : 0;
-    // HARD BOSS BALANSZ: a bossok hamarabb váltanak agresszívebb fázisra.
-    if (ratio <= 0.38) return 3;
+    // A végső fázis csak alacsony HP-n indul, így rövidebb és kevésbé büntető.
+    if (ratio <= 0.26) return 3;
     if (ratio <= 0.70) return 2;
     return 1;
   }
@@ -4864,7 +4925,7 @@
       currentSector = Math.ceil(wave / 10);
       applySectorTheme(currentSector);
       enemies = []; bullets = []; enemyBullets = []; powerups = [];
-      player.invuln = 90;
+      player.invuln = 90 + (shopUpgrades.waveguard || 0) * 20;
       spawnWave();
     }
   });
@@ -5472,6 +5533,7 @@
     if (player.abilityTimer > 0 && cfg.ability === 'overdrive') rate *= 0.55;
     if (player.abilityTimer > 0 && cfg.ability === 'focus') rate *= 0.70;
     if (player.abilityTimer > 0 && cfg.ability === 'reactorburst') rate *= 0.62;
+    rate *= Math.max(0.72, 1 - (shopUpgrades.rapid || 0) * 0.06);
     return Math.max(5, Math.round(rate));
   }
 
@@ -5539,7 +5601,8 @@
   }
 
   function maybeDropPowerup(x, y) {
-    if (Math.random() < 0.14) {
+    const dropChance = Math.min(0.24, 0.14 + (shopUpgrades.powerfind || 0) * 0.025);
+    if (Math.random() < dropChance) {
       const roll = Math.random();
       const type = roll < 0.38 ? 'fire' : (roll < 0.62 ? 'life' : (roll < 0.83 ? 'shield' : 'ability'));
       powerups.push({ x, y, w: 24, h: 24, vy: 2.5, type });
@@ -5547,6 +5610,8 @@
   }
 
   function pushPlayerBullet(x, y, options) {
+    const precisionLevel = shopUpgrades.precision || 0;
+    const precisionBonus = precisionLevel > 0 && Math.random() < precisionLevel * 0.08 ? 1 : 0;
     bullets.push({
       x,
       y,
@@ -5554,7 +5619,7 @@
       h: options.h,
       vy: options.vy,
       vx: options.vx || 0,
-      damage: Math.max(1, Math.round((options.damage || 1) * currentDamageMultiplier())),
+      damage: Math.max(1, Math.round((options.damage || 1) * currentDamageMultiplier()) + precisionBonus),
       color: options.color,
       kind: options.kind
     });
@@ -5789,9 +5854,9 @@
         if (nextBossPhase !== en.combatPhase) {
           en.combatPhase = nextBossPhase;
           en.phaseFlashTimer = 75;
-          // Rövid, de nem túl hosszú lélegzetvétel a fázisváltáskor.
-          en.attackTimer = 36;
-          en.specialTimer = 72;
+          // A végső fázis előtt hosszabb lélegzetvétel jár.
+          en.attackTimer = nextBossPhase === 3 ? 58 : 36;
+          en.specialTimer = nextBossPhase === 3 ? 105 : 72;
           enemyBullets = []; // tiszta átmenet: az új fázis nem keveredik a régi mintával
           spawnParticles(en.x + en.w/2, en.y + en.h/2, en.archetype.deathColor, 32);
           playExplosion(false);
@@ -5800,21 +5865,26 @@
         if (en.specialTimer > 0) en.specialTimer--;
 
         // HARD: a bossok aktívan mozognak, így nem lehet egy helyről végiglőni őket.
-        const phaseSpeed = en.combatPhase === 3 ? 1.02 : (en.combatPhase === 2 ? 0.84 : 0.68);
+        const phaseSpeed = en.combatPhase === 3 ? 0.80 : (en.combatPhase === 2 ? 0.84 : 0.68);
         const sweepWidth = Math.max(40, canvas.width/2 - en.w/2 - 20);
         en.x = en.baseX + Math.sin(en.phase * phaseSpeed) * sweepWidth;
         en.attackTimer--;
         if (en.attackTimer <= 0) {
           // HARD: sűrűbb sortüzek, rövidebb pihenők, de továbbra is van ritmusuk a támadásoknak.
           const baseInterval = Math.max(42, 60 - currentSector * 2);
-          const phaseReduction = en.combatPhase === 3 ? 11 : (en.combatPhase === 2 ? 6 : 0);
-          en.attackTimer = Math.max(34, baseInterval - phaseReduction);
+          const phaseReduction = en.combatPhase === 3 ? 3 : (en.combatPhase === 2 ? 6 : 0);
+          const phaseMinInterval = en.combatPhase === 3 ? 46 : 34;
+          en.attackTimer = Math.max(phaseMinInterval, baseInterval - phaseReduction);
           en.volleyCount = (en.volleyCount || 0) + 1;
-          // Hat sortűz után rövid újratöltés. Nem végtelen bullet-wall, de már nem lehet elaludni közben.
-          if (en.volleyCount % 6 === 0) en.attackTimer += 36;
+          // A végső fázisban gyakoribb és hosszabb újratöltés ad kitérési ablakot.
+          if (en.combatPhase === 3) {
+            if (en.volleyCount % 4 === 0) en.attackTimer += 58;
+          } else if (en.volleyCount % 6 === 0) {
+            en.attackTimer += 36;
+          }
 
           const activeBossBullets = enemyBullets.filter(b => b.kind && b.kind.startsWith('boss')).length;
-          if (activeBossBullets > 64) {
+          if (activeBossBullets > (en.combatPhase === 3 ? 48 : 64)) {
             en.attackTimer = Math.max(en.attackTimer, 28);
             continue;
           }
@@ -5842,8 +5912,8 @@
           if (pat === 'orban') {
             // 50. HULLÁM: különleges, nem grafikus sci-fi boss támadás.
             const colors = ['#ff4444', '#f6f6f6', '#55cc66'];
-            const burst = phase === 3 ? 6 : (phase === 2 ? 5 : 4);
-            const speed = 4.45 + phase * 0.48;
+            const burst = phase === 3 ? 5 : (phase === 2 ? 5 : 4);
+            const speed = 4.45 + (phase === 3 ? 2 : phase) * 0.48;
             for (let i = -burst; i <= burst; i++) {
               const a = Math.PI/2 + i * 0.075;
               enemyBullets.push({
@@ -5854,7 +5924,7 @@
               });
             }
             if (en.specialTimer <= 0) {
-              const ringCount = phase === 3 ? 18 : (phase === 2 ? 14 : 10);
+              const ringCount = phase === 3 ? 14 : (phase === 2 ? 14 : 10);
               for (let i=0; i<ringCount; i++) {
                 const a = (Math.PI*2/ringCount) * i + en.phase;
                 enemyBullets.push({
@@ -5864,12 +5934,12 @@
                   color: colors[i % colors.length], kind: 'bossSpiral'
                 });
               }
-              en.specialTimer = phase === 3 ? 118 : (phase === 2 ? 142 : 172);
+              en.specialTimer = phase === 3 ? 155 : (phase === 2 ? 142 : 172);
             }
           } else if (model === 'seraph') {
             // VOID SZERÁF: két szárnyból induló íves „toll” sortűz + fénylándzsák.
             const wingOffsets = [-0.26, 0.26];
-            const featherCount = phase === 3 ? 6 : (phase === 2 ? 5 : 4);
+            const featherCount = phase === 3 ? 5 : (phase === 2 ? 5 : 4);
             wingOffsets.forEach(side => {
               const ox = cx + en.w * side;
               for (let i=0; i<featherCount; i++) {
@@ -5885,7 +5955,7 @@
             });
             enemyBullets.push({ x: cx-4, y: cy-6, w: 8, h: 18, vx: 0, vy: 4.8 + phase*0.28, color:'#ffffff', kind:'bossSeraph' });
             if (phase >= 2 && en.specialTimer <= 0) {
-              const haloCount = phase === 3 ? 16 : 12;
+              const haloCount = phase === 3 ? 12 : 12;
               for (let i=0; i<haloCount; i++) {
                 const a = -Math.PI * 0.9 + (Math.PI * 1.8 / (haloCount - 1)) * i;
                 enemyBullets.push({
@@ -5895,7 +5965,7 @@
                   color: '#8fd3ff', kind: 'bossSeraph'
                 });
               }
-              en.specialTimer = phase === 3 ? 112 : 145;
+              en.specialTimer = phase === 3 ? 155 : 145;
             }
           } else if (model === 'fortress') {
             // FEKETE ERŐD: több ágyúból lő lefelé, majd két oldalsó rakétazárás.
@@ -5912,7 +5982,7 @@
             if (phase >= 2 && en.specialTimer <= 0) {
               const sideSpeed = 2.0 + phase * 0.18;
               for (const side of [-1, 1]) {
-                for (let i=0; i<(phase === 3 ? 5 : 4); i++) {
+                for (let i=0; i<(phase === 3 ? 4 : 4); i++) {
                   enemyBullets.push({
                     x: cx + side * (en.w * 0.28) - 4, y: cy - 2 + i * 5, w: 9, h: 15,
                     vx: side * (0.95 + i * 0.30),
@@ -5922,18 +5992,18 @@
                 }
               }
               if (phase === 3) {
-                for (const spread of [-0.20, -0.10, 0, 0.10, 0.20]) {
-                  addAimedShot(6.65, spread, '#fff0b0', 'bossFortress');
+                for (const spread of [-0.14, 0, 0.14]) {
+                  addAimedShot(5.95, spread, '#fff0b0', 'bossFortress');
                 }
               }
-              en.specialTimer = phase === 3 ? 108 : 138;
+              en.specialTimer = phase === 3 ? 150 : 138;
             }
           } else if (pat === 'spiral') {
             // ÖRVÉNYLŐ: egyre sűrűbb forgó spirál, magasabb fázisban ellenforgó gyűrűkkel.
-            const arms = phase === 3 ? 11 : (phase === 2 ? 9 : 7);
+            const arms = phase === 3 ? 9 : (phase === 2 ? 9 : 7);
             const spiralSpeed = Math.min(4.8, 3.45 + currentSector * 0.12 + phase * 0.18);
             for (let i=0; i<arms; i++) {
-              const a = en.phase * (phase === 3 ? 5.2 : 3.6) + (Math.PI*2/arms) * i;
+              const a = en.phase * (phase === 3 ? 4.0 : 3.6) + (Math.PI*2/arms) * i;
               enemyBullets.push({
                 x: cx-3, y: cy, w: 6, h: 12,
                 vy: Math.sin(a) * spiralSpeed + 3.6,
@@ -5942,7 +6012,7 @@
               });
             }
             if (phase >= 2 && en.specialTimer <= 0) {
-              const ringCount = phase === 3 ? 16 : 12;
+              const ringCount = phase === 3 ? 12 : 12;
               for (let i=0; i<ringCount; i++) {
                 const a = (Math.PI*2/ringCount) * i - en.phase * 2.2;
                 enemyBullets.push({
@@ -5952,11 +6022,11 @@
                   color: '#ff99ff', kind: 'bossSpiral'
                 });
               }
-              en.specialTimer = phase === 3 ? 118 : 148;
+              en.specialTimer = phase === 3 ? 158 : 148;
             }
           } else if (pat === 'wall') {
             // KRISTÁLY TITÁN: lövedékfal biztonságos réssel; később két rés és keresztirányú kristályszilánkok.
-            const slots = phase === 3 ? 15 : (phase === 2 ? 13 : 11);
+            const slots = phase === 3 ? 13 : (phase === 2 ? 13 : 11);
             const playerSlot = Math.max(1, Math.min(slots-2, Math.floor((player.x + player.w/2) / canvas.width * slots)));
             const secondGap = phase >= 2 ? (playerSlot + Math.floor(slots/2)) % slots : -99;
             for (let i=0; i<slots; i++) {
@@ -5969,7 +6039,7 @@
               });
             }
             if (phase >= 2 && en.specialTimer <= 0) {
-              const shardCount = phase === 3 ? 8 : 6;
+              const shardCount = phase === 3 ? 6 : 6;
               for (let i=0; i<shardCount; i++) {
                 const offset = i - (shardCount-1)/2;
                 enemyBullets.push({
@@ -5979,12 +6049,12 @@
                   color: '#aaffee', kind: 'bossCrystal'
                 });
               }
-              en.specialTimer = phase === 3 ? 116 : 146;
+              en.specialTimer = phase === 3 ? 158 : 146;
             }
           } else {
             // PUSZTÍTÓ: széles sortűz; a 2-3. fázisban dupla átfedő legyező és célzott „lándzsa”.
-            const spreadCount = phase === 3 ? 6 : (phase === 2 ? 5 : 4);
-            const fanSpeed = Math.min(7.2, 5.25 + wave*0.036 + phase*0.18);
+            const spreadCount = phase === 3 ? 5 : (phase === 2 ? 5 : 4);
+            const fanSpeed = Math.min(7.2, 5.25 + wave*0.036 + (phase === 3 ? 2 : phase)*0.18);
             for (let i=-spreadCount; i<=spreadCount; i++) {
               enemyBullets.push({
                 x: cx-3, y: cy, w: 6, h: 12,
@@ -5994,13 +6064,13 @@
               });
             }
             if (phase >= 2 && en.specialTimer <= 0) {
-              const aimedSpreads = phase === 3 ? [-0.30,-0.15,0,0.15,0.30] : [-0.20,0,0.20];
-              for (const s of aimedSpreads) addAimedShot(6.35 + phase*0.20, s, '#ff9944', 'bossFan');
-              en.specialTimer = phase === 3 ? 110 : 142;
+              const aimedSpreads = phase === 3 ? [-0.20,0,0.20] : [-0.20,0,0.20];
+              for (const s of aimedSpreads) addAimedShot(6.35 + (phase === 3 ? 2 : phase)*0.20, s, '#ff9944', 'bossFan');
+              en.specialTimer = phase === 3 ? 152 : 142;
             }
             if (phase === 3) {
               const offset = (frame % 2 === 0 ? 0.5 : -0.5);
-              for (let i=-2; i<=2; i++) {
+              for (let i=-1; i<=1; i++) {
                 enemyBullets.push({
                   x: cx-3, y: cy+4, w: 6, h: 11,
                   vy: fanSpeed * 0.82,
@@ -6012,12 +6082,12 @@
           }
 
           // Minden boss kap célzott kiegészítő lövést is, de boss-típusonként más sűrűséggel.
-          const aimedSpeed = Math.min(7.2, 5.45 + currentSector * 0.17 + phase * 0.16);
+          const aimedSpeed = Math.min(7.2, 5.45 + currentSector * 0.17 + (phase === 3 ? 2 : phase) * 0.16);
           const bossShotsNow = enemyBullets.filter(b => b.kind && b.kind.startsWith('boss')).length;
-          const aimedLimit = model === 'fortress' ? 48 : (model === 'seraph' ? 44 : 52);
+          const aimedLimit = phase === 3 ? 34 : (model === 'fortress' ? 48 : (model === 'seraph' ? 44 : 52));
           if (bossShotsNow < aimedLimit) {
             addAimedShot(aimedSpeed, 0, en.archetype.deathColor, 'bossAim');
-            if ((phase === 3 || model === 'seraph') && bossShotsNow < aimedLimit - 10) {
+            if (phase !== 3 && model === 'seraph' && bossShotsNow < aimedLimit - 10) {
               addAimedShot(aimedSpeed * 0.92, model === 'fortress' ? 0.08 : 0.11, en.archetype.deathColor, 'bossAim');
             }
           }
@@ -6222,7 +6292,7 @@
               trackDaily('score', score, 'max');
               addPilotXp(32);
               saveRetention();
-              addCoins(25);
+              addCoins(8);
               updateHighScore();
               maybeDropPowerup(en.x + en.w/2, en.y + en.h/2);
               maybeDropPowerup(en.x + en.w/3, en.y + en.h/2);
@@ -6236,8 +6306,8 @@
               trackDaily('score', score, 'max');
               addPilotXp(2);
               saveRetention();
-              const coinByType = { tough:3, saucer:2, bomber:3, spinner:3, dart:2, sniper:4, hunter:5, specter:5, guardian:7, carrier:10, drone:1 };
-              addCoins((coinByType[en.type] || 1) * (en.elite ? 2 : 1));
+              const coinByType = { tough:1, saucer:1, bomber:1, spinner:1, dart:1, sniper:1, hunter:2, specter:2, guardian:2, carrier:3, drone:0 };
+              addCoins((coinByType[en.type] ?? 1) * (en.elite ? 2 : 1));
               updateHighScore();
               maybeDropPowerup(en.x + en.w/2, en.y + en.h/2);
               playExplosion(en.type === 'tough');
@@ -6326,7 +6396,7 @@
       waveEl.textContent = wave;
       recordLeaderboardProgress();
       spawnWave();
-      player.invuln = 90;
+      player.invuln = 90 + (shopUpgrades.waveguard || 0) * 20;
       playWaveClear();
       if (currentMusicMode === 'boss') startMusic('game');
     }
