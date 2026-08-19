@@ -3268,18 +3268,17 @@
   const BOSS_COIN_BOOST_KEY = 'csillagvedo_boss_coin_boost_until_v1';
   const BOSS_COIN_BOOST_MS = 5 * 60 * 1000;
   function loadBossCoinBoostUntil() {
-    try {
-      const value = Number(localStorage.getItem(BOSS_COIN_BOOST_KEY) || 0);
-      return Number.isFinite(value) && value > 0 ? value : 0;
-    } catch (err) {
-      return 0;
-    }
+    // A 2x coin buff kizárólag az aktuális körre élhet.
+    try { localStorage.removeItem(BOSS_COIN_BOOST_KEY); } catch (err) {}
+    return 0;
   }
   function saveBossCoinBoostUntil() {
-    try {
-      if (bossCoinBoostUntil > 0) localStorage.setItem(BOSS_COIN_BOOST_KEY, String(bossCoinBoostUntil));
-      else localStorage.removeItem(BOSS_COIN_BOOST_KEY);
-    } catch (err) {}
+    // Szándékosan nem mentjük localStorage-ba: kilépés/új kör után eltűnik.
+  }
+  function clearBossCoinBoost() {
+    bossCoinBoostUntil = 0;
+    try { localStorage.removeItem(BOSS_COIN_BOOST_KEY); } catch (err) {}
+    if (typeof updateBossCoinBoostHud === 'function') updateBossCoinBoostHud();
   }
   function bossCoinBoostRemainingMs() {
     return Math.max(0, bossCoinBoostUntil - Date.now());
@@ -3353,9 +3352,9 @@
       stats: 'Sebesség: normál • Pontos energialövések • Képesség: EMP Nova – lövedéktisztítás + EMP sebzés + rövid védelem'
     },
     lightning: {
-      name: 'Villám', speed: 8.5, fireRate: 13, w: 40, h: 42,
+      name: 'Villám', speed: 10.2, fireRate: 8, w: 40, h: 42,
       symbol: '➤', color: '#ffee55', weapon: 'ion', weaponName: 'Ion gépágyú',
-      ability: 'overdrive', abilityName: 'Túlhajtás', abilityCooldown: 660,
+      ability: 'overdrive', abilityName: 'Túlhajtás', abilityCooldown: 480,
       stats: 'Sebesség: nagyon gyors • Gyors iontűz • Képesség: Villámroham – extrém gyors mozgás + brutális iontűz + oldallövések'
     },
     titan: {
@@ -3383,10 +3382,10 @@
       stats: 'Sebesség: gyors • Lassabb, nagy sebzésű sínlövés • Képesség: Fázislépés – sérthetetlenség + extra sebesség + erősebb sínágyú'
     },
     nova: {
-      name: 'Nova', speed: 6.9, fireRate: 17, w: 48, h: 48,
+      name: 'Nova', speed: 6.8, fireRate: 19, w: 48, h: 48,
       symbol: '✺', color: '#66aaff', weapon: 'nova', weaponName: 'Nova-sugár',
       ability: 'reactorburst', abilityName: 'Reaktor-kitörés', abilityCooldown: 780,
-      stats: 'Sebesség: közepes • Erős kettős energiatűz • Képesség: Reaktor-kitörés – max tűzerő + gyorsabb lövés + energialökés'
+      stats: 'Sebesség: közepes • Stabil kettős energiatűz • Képesség: Reaktor-kitörés – rövidebb max tűzerő + mérsékelt gyorsítás + energialökés'
     }
   };
   const SHOP_MAX_LEVELS = { lives: 2, fire: 2, shield: 3, engine: 3, reactor: 3, armor: 2, salvage: 3, rapid: 4, precision: 3, powerfind: 3, waveguard: 3 };
@@ -4894,6 +4893,7 @@
   });
 
   function resetGame() {
+    clearBossCoinBoost();
     applySelectedShip();
     sanitizeSelectedSector();
     const startSector = SECTOR_CONFIGS[0];
@@ -4916,6 +4916,7 @@
     player.pickupDamageTimer = 0;
     player.pickupTimeWarpTimer = 0;
     player.pickupBerserkTimer = 0;
+    // Új körben semmilyen előző körből származó ideiglenes powerup nem maradhat aktív.
     player.shieldCharges = shopUpgrades.armor || 0;
     updateAbilityHUD();
     player.invuln = 120 + shopUpgrades.shield * 60;
@@ -5382,11 +5383,12 @@
   }
 
   function bindMobileHoldButton(btn, keyName, vibration = 6) {
+    let activePointerId = null;
     const press = e => {
       if (state !== 'playing') return;
       e.preventDefault();
       e.stopPropagation();
-      touchState.active = false;
+      activePointerId = e.pointerId;
       keys[keyName] = true;
       btn.classList.add('pressed');
       hideMobileHint();
@@ -5396,21 +5398,24 @@
       }
     };
     const release = e => {
+      if (activePointerId === null) return;
+      if (e && e.pointerId !== undefined && e.pointerId !== activePointerId) return;
       if (e) { e.preventDefault(); e.stopPropagation(); }
       keys[keyName] = false;
       btn.classList.remove('pressed');
+      activePointerId = null;
     };
     btn.addEventListener('pointerdown', press);
-    btn.addEventListener('pointerup', release);
-    btn.addEventListener('pointercancel', release);
-    btn.addEventListener('lostpointercapture', release);
+    // Ablakszintű felengedés: akkor sem szakad meg random, ha az ujj kicsit kicsúszik a gombról.
+    window.addEventListener('pointerup', release, { passive: false });
+    window.addEventListener('pointercancel', release, { passive: false });
     btn.addEventListener('contextmenu', e => e.preventDefault());
   }
 
   if (isMobile) {
     mobileHintEl.style.display = 'none';
     const menuControlHintEl = document.querySelector('.menuControlHint');
-    if (menuControlHintEl) menuControlHintEl.textContent = 'HÚZÁS VAGY ◀ ▶ • ⚡ KÉPESSÉG • TŰZ = FOLYAMATOS LÖVÉS';
+    if (menuControlHintEl) menuControlHintEl.textContent = '◀ ▶ MOZGÁS • ⚡ KÉPESSÉG • TŰZ = FOLYAMATOS LÖVÉS';
     bindMobileHoldButton(mobileLeftBtn, 'arrowleft', 5);
     bindMobileHoldButton(mobileRightBtn, 'arrowright', 5);
     bindMobileHoldButton(mobileFireBtn, ' ', 9);
@@ -5422,61 +5427,23 @@
       activateShipAbility();
     });
 
-    function touchPointFromEvent(e) {
-      const rect = canvas.getBoundingClientRect();
-      const t = e.touches && e.touches.length ? e.touches[0] : e;
-      return {
-        x: t.clientX - rect.left,
-        y: t.clientY - rect.top
-      };
-    }
 
+    // A játéktér érintése játék közben nem mozgat és nem lő. Csak a mobil gombok vezérelnek.
     canvas.addEventListener('touchstart', e => {
       e.preventDefault();
       unlockAudio();
       hideMobileHint();
-      if (state === 'gameover' || state === 'cheat') {
-        restartGame();
-        return;
-      }
-      const p = touchPointFromEvent(e);
-
-      // detect "teleport tapping": releasing and immediately tapping a far-away spot
-      if (state === 'playing' && lastTouchReleaseX !== null) {
-        const jumpDist = Math.abs(p.x - lastTouchReleaseX);
-        if (jumpDist > canvas.width * 0.3) {
-          const t = Date.now();
-          tapJumpTimestamps.push(t);
-          tapJumpTimestamps = tapJumpTimestamps.filter(ts => t - ts < 2500);
-          if (tapJumpTimestamps.length >= 5) {
-            triggerCheatDetected('Gyors odaugrálás (mozgás-exploit kísérlet)');
-            return;
-          }
-        }
-      }
-
-      touchState.active = true;
-      touchState.x = p.x;
-      touchState.y = p.y;
-      keys[' '] = true;
+      if (state === 'gameover' || state === 'cheat') restartGame();
     }, { passive: false });
-
     canvas.addEventListener('touchmove', e => {
       e.preventDefault();
-      if (!touchState.active) return;
-      const p = touchPointFromEvent(e);
-      touchState.x = p.x;
-      touchState.y = p.y;
     }, { passive: false });
-
-    function touchEnd(e) {
+    canvas.addEventListener('touchend', e => {
       e.preventDefault();
-      lastTouchReleaseX = touchState.x;
-      touchState.active = false;
-      keys[' '] = false;
-    }
-    canvas.addEventListener('touchend', touchEnd, { passive: false });
-    canvas.addEventListener('touchcancel', touchEnd, { passive: false });
+    }, { passive: false });
+    canvas.addEventListener('touchcancel', e => {
+      e.preventDefault();
+    }, { passive: false });
   }
 
   let loopStarted = false;
@@ -5703,6 +5670,7 @@
 
   function returnToMainMenu() {
     if (state !== 'paused') return;
+    clearBossCoinBoost();
     setPauseOpen(false);
     recordLeaderboardProgress();
     stopMusic();
@@ -5896,9 +5864,9 @@
   function effectivePlayerSpeed() {
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
     let speed = player.speed;
-    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') speed += 2.8;
+    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') speed += 4.8;
     if (player.abilityTimer > 0 && cfg.ability === 'cloak') speed += 1.4;
-    if (player.pickupBerserkTimer > 0) speed += 1.0;
+    if (player.pickupBerserkTimer > 0) speed += 1.4;
     return speed;
   }
 
@@ -5907,19 +5875,19 @@
     let mult = 1;
     if (player.abilityTimer > 0 && cfg.ability === 'focus') mult *= 2.1;
     if (player.abilityTimer > 0 && cfg.ability === 'cloak') mult *= 1.35;
-    if (player.pickupDamageTimer > 0) mult *= 1.6;
-    if (player.pickupBerserkTimer > 0) mult *= 1.75;
+    if (player.pickupDamageTimer > 0) mult *= 1.75;
+    if (player.pickupBerserkTimer > 0) mult *= 1.9;
     return mult;
   }
 
   function currentFireRate() {
     const cfg = SHIP_CONFIGS[selectedShip] || SHIP_CONFIGS.sentinel;
     let rate = player.fireRate;
-    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') rate *= 0.42;
+    if (player.abilityTimer > 0 && cfg.ability === 'overdrive') rate *= 0.25;
     if (player.abilityTimer > 0 && cfg.ability === 'focus') rate *= 0.58;
-    if (player.abilityTimer > 0 && cfg.ability === 'reactorburst') rate *= 0.50;
-    if (player.pickupRapidTimer > 0) rate *= 0.65;
-    if (player.pickupBerserkTimer > 0) rate *= 0.48;
+    if (player.abilityTimer > 0 && cfg.ability === 'reactorburst') rate *= 0.65;
+    if (player.pickupRapidTimer > 0) rate *= 0.60;
+    if (player.pickupBerserkTimer > 0) rate *= 0.42;
     rate *= Math.max(0.72, 1 - (shopUpgrades.rapid || 0) * 0.06);
     return Math.max(4, Math.round(rate));
   }
@@ -5962,7 +5930,7 @@
       showRetentionToast('◆ ŐRSZEM • EMP NOVA');
     } else if (cfg.ability === 'overdrive') {
       // VILLÁM – VILLÁMROHAM: extrém sebesség és gépágyú-tűz.
-      player.abilityTimer = 240;
+      player.abilityTimer = 360;
       spawnParticles(cx, cy, '#ffee55', 38);
       showRetentionToast('➤ VILLÁM • VILLÁMROHAM');
     } else if (cfg.ability === 'fortress') {
@@ -5990,14 +5958,14 @@
       spawnParticles(cx, cy, '#bca0ff', 40);
       showRetentionToast('◇ FANTOM • FÁZISLÉPÉS');
     } else if (cfg.ability === 'reactorburst') {
-      // NOVA – REAKTOR KITÖRÉS: max tűzerő, gyors tűz és induló energialökés.
-      player.abilityTimer = 300;
+      // NOVA – REAKTOR KITÖRÉS: erős, de rövidebb és kevésbé automatikus pályatakarítás.
+      player.abilityTimer = 210;
       enemyBullets = [];
       for (const en of enemies) {
         if (en.dying || en.hp <= 0) continue;
-        en.hp = Math.max(1, en.hp - (en.type === 'boss' ? 8 : 2));
+        en.hp = Math.max(1, en.hp - (en.type === 'boss' ? 4 : 1));
       }
-      spawnParticles(cx, cy, '#66aaff', 48);
+      spawnParticles(cx, cy, '#66aaff', 38);
       showRetentionToast('✺ NOVA • REAKTOR KITÖRÉS');
     }
 
@@ -6012,23 +5980,24 @@
   }
 
   function maybeDropPowerup(x, y) {
-    const dropChance = Math.min(0.28, 0.15 + (shopUpgrades.powerfind || 0) * 0.025);
+    // Ritkább drop: alapból ~7%, a Piac fejlesztéssel is legfeljebb ~12%.
+    const dropChance = Math.min(0.12, 0.07 + (shopUpgrades.powerfind || 0) * 0.015);
     if (Math.random() >= dropChance) return;
     const roll = Math.random();
     let type;
-    // Gyakori -> ritka -> extrém ritka OP pickupok.
-    if (roll < 0.23) type = 'fire';
-    else if (roll < 0.40) type = 'shield';
-    else if (roll < 0.52) type = 'ability';
-    else if (roll < 0.61) type = 'life';
-    else if (roll < 0.72) type = 'rapid';
-    else if (roll < 0.82) type = 'damage';
-    else if (roll < 0.89) type = 'timewarp';
-    else if (roll < 0.935) type = 'maxpower';
-    else if (roll < 0.968) type = 'novaBomb';
-    else if (roll < 0.988) type = 'godshield';
+    // Az igazán OP pickupok már extrém ritkák.
+    if (roll < 0.28) type = 'fire';
+    else if (roll < 0.49) type = 'shield';
+    else if (roll < 0.62) type = 'ability';
+    else if (roll < 0.70) type = 'life';
+    else if (roll < 0.80) type = 'rapid';
+    else if (roll < 0.89) type = 'damage';
+    else if (roll < 0.945) type = 'timewarp';
+    else if (roll < 0.975) type = 'maxpower';
+    else if (roll < 0.990) type = 'novaBomb';
+    else if (roll < 0.998) type = 'godshield';
     else type = 'berserk';
-    powerups.push({ x, y, w: 24, h: 24, vy: 2.5, type });
+    powerups.push({ x, y, w: 26, h: 26, vy: 2.35, type, spin: Math.random() * Math.PI * 2 });
   }
 
   function pushPlayerBullet(x, y, options) {
@@ -6105,13 +6074,14 @@
     }
 
     if (weapon === 'nova') {
-      const novaShot = { w: 7, h: 16, vy: -13, damage: 2, color: '#66aaff', kind: 'nova' };
+      // Nova balansz: továbbra is széles és stabil, de már nem olvaszt le mindent túl gyorsan.
+      const novaShot = { w: 7, h: 16, vy: -12.5, damage: 1, color: '#66aaff', kind: 'nova' };
       pushPlayerBullet(cx - 10, player.y + 2, novaShot);
       pushPlayerBullet(cx + 3, player.y + 2, novaShot);
-      if (level >= 2) pushPlayerBullet(cx - 3.5, player.y - 6, { ...novaShot, w: 7, h: 20, damage: 2, vy: -14 });
+      if (level >= 2) pushPlayerBullet(cx - 3.5, player.y - 6, { ...novaShot, w: 7, h: 19, damage: 2, vy: -13.5 });
       if (level >= 3) {
-        pushPlayerBullet(cx - 18, player.y + 7, { ...novaShot, w: 5, h: 14, damage: 1, vx: -0.8 });
-        pushPlayerBullet(cx + 13, player.y + 7, { ...novaShot, w: 5, h: 14, damage: 1, vx: 0.8 });
+        pushPlayerBullet(cx - 17, player.y + 7, { ...novaShot, w: 5, h: 14, damage: 1, vx: -0.7 });
+        pushPlayerBullet(cx + 12, player.y + 7, { ...novaShot, w: 5, h: 14, damage: 1, vx: 0.7 });
       }
       return;
     }
@@ -6190,18 +6160,10 @@
     updateAbilityHUD();
 
     const moveSpeed = effectivePlayerSpeed();
-    if (isMobile && touchState.active) {
-      // horizontal-only, same max speed as desktop - never snaps/teleports to the finger
-      const targetX = touchState.x - player.w/2;
-      const dx = targetX - player.x;
-      const step = Math.min(Math.abs(dx), moveSpeed);
-      player.x += Math.sign(dx) * step;
-    } else {
-      const left = keys['arrowleft'] || keys['a'];
-      const right = keys['arrowright'] || keys['d'];
-      if (left) player.x -= moveSpeed;
-      if (right) player.x += moveSpeed;
-    }
+    const left = keys['arrowleft'] || keys['a'];
+    const right = keys['arrowright'] || keys['d'];
+    if (left) player.x -= moveSpeed;
+    if (right) player.x += moveSpeed;
     // strict map bounds - never allowed outside, no edge hitbox to glitch through
     player.x = Math.max(0, Math.min(canvas.width - player.w, player.x));
 
@@ -6226,8 +6188,10 @@
       }
       if (player.abilityTimer > 0 && cfg.ability === 'overdrive') {
         const cx = player.x + player.w/2;
-        pushPlayerBullet(cx - 15, player.y + 15, { w:3, h:10, vy:-14, vx:-1.3, damage:1, color:'#fff27a', kind:'overdrive' });
-        pushPlayerBullet(cx + 12, player.y + 15, { w:3, h:10, vy:-14, vx:1.3, damage:1, color:'#fff27a', kind:'overdrive' });
+        pushPlayerBullet(cx - 19, player.y + 16, { w:3, h:10, vy:-14.5, vx:-2.2, damage:1, color:'#fff27a', kind:'overdrive' });
+        pushPlayerBullet(cx - 8, player.y + 10, { w:4, h:12, vy:-15.2, vx:-0.65, damage:2, color:'#ffffff', kind:'overdrive' });
+        pushPlayerBullet(cx + 4, player.y + 10, { w:4, h:12, vy:-15.2, vx:0.65, damage:2, color:'#ffffff', kind:'overdrive' });
+        pushPlayerBullet(cx + 16, player.y + 16, { w:3, h:10, vy:-14.5, vx:2.2, damage:1, color:'#fff27a', kind:'overdrive' });
       }
       playShoot(cfg.weapon);
     }
@@ -6702,7 +6666,7 @@
     }
 
     enemyBullets = enemyBullets.filter(b => b.y < canvas.height + 20);
-    const enemyBulletTimeScale = player.pickupTimeWarpTimer > 0 ? 0.52 : 1;
+    const enemyBulletTimeScale = player.pickupTimeWarpTimer > 0 ? 0.45 : 1;
     for (const b of enemyBullets) { b.y += b.vy * enemyBulletTimeScale; b.x += (b.vx || 0) * enemyBulletTimeScale; }
 
     powerups = powerups.filter(p => p.y < canvas.height + 30);
@@ -6817,17 +6781,17 @@
           player.shieldCharges = Math.min(3, (player.shieldCharges || 0) + 1);
           showRetentionToast('🛡️ PAJZSTÖLTET');
         } else if (p.type === 'ability') {
-          player.abilityCooldown = Math.max(0, player.abilityCooldown - 300);
-          showRetentionToast('⚡ KÉPESSÉG TÖLTÉS -5 MP');
+          player.abilityCooldown = Math.max(0, player.abilityCooldown - 360);
+          showRetentionToast('⚡ KÉPESSÉG TÖLTÉS -6 MP');
         } else if (p.type === 'rapid') {
-          player.pickupRapidTimer = Math.max(player.pickupRapidTimer, 480);
-          showRetentionToast('⚙️ GYORSÍTÓ • 8 MP');
+          player.pickupRapidTimer = Math.max(player.pickupRapidTimer, 600);
+          showRetentionToast('⚙️ GYORSÍTÓ • 10 MP');
         } else if (p.type === 'damage') {
-          player.pickupDamageTimer = Math.max(player.pickupDamageTimer, 480);
-          showRetentionToast('💥 SEBZÉSMAG • 8 MP');
+          player.pickupDamageTimer = Math.max(player.pickupDamageTimer, 540);
+          showRetentionToast('💥 SEBZÉSMAG • 9 MP');
         } else if (p.type === 'timewarp') {
-          player.pickupTimeWarpTimer = Math.max(player.pickupTimeWarpTimer, 360);
-          showRetentionToast('🌀 IDŐTORZÍTÓ • 6 MP');
+          player.pickupTimeWarpTimer = Math.max(player.pickupTimeWarpTimer, 420);
+          showRetentionToast('🌀 IDŐTORZÍTÓ • 7 MP');
         } else if (p.type === 'maxpower') {
           player.powerLevel = 3;
           showRetentionToast('⭐ RITKA • MAX TŰZERŐ');
@@ -6835,18 +6799,18 @@
           enemyBullets = [];
           for (const en of enemies) {
             if (en.dying || en.hp <= 0) continue;
-            if (en.type === 'boss') en.hp = Math.max(1, en.hp - Math.max(18, Math.floor(en.maxHp * 0.08)));
+            if (en.type === 'boss') en.hp = Math.max(1, en.hp - Math.max(22, Math.floor(en.maxHp * 0.10)));
             else en.hp = Math.min(en.hp, 1);
           }
           showRetentionToast('☢️ OP • NOVA-BOMBA');
         } else if (p.type === 'godshield') {
-          player.invuln = Math.max(player.invuln, 420);
-          player.shieldCharges = Math.min(4, (player.shieldCharges || 0) + 1);
-          showRetentionToast('👑 OP • ISTENI PAJZS • 7 MP');
+          player.invuln = Math.max(player.invuln, 480);
+          player.shieldCharges = Math.min(4, (player.shieldCharges || 0) + 2);
+          showRetentionToast('👑 OP • ISTENI PAJZS • 8 MP');
         } else if (p.type === 'berserk') {
-          player.pickupBerserkTimer = Math.max(player.pickupBerserkTimer, 360);
-          player.invuln = Math.max(player.invuln, 90);
-          showRetentionToast('🔥👑 ULTRA RITKA • BERSERK • 6 MP');
+          player.pickupBerserkTimer = Math.max(player.pickupBerserkTimer, 420);
+          player.invuln = Math.max(player.invuln, 120);
+          showRetentionToast('🔥👑 ULTRA RITKA • BERSERK • 7 MP');
         }
         updateAbilityHUD();
         spawnParticles(p.x, p.y, '#ffff00', p.type === 'berserk' || p.type === 'novaBomb' ? 28 : 12);
@@ -6962,8 +6926,9 @@
     ctx.shadowColor = '#ff2222';
     const toothH = 22;
     const toothW = SPIKE_ZONE * 0.7;
-    const baseX = isLeft ? edgeX + SPIKE_ZONE * 0.85 : edgeX + SPIKE_ZONE * 0.15;
-    const dir = isLeft ? -1 : 1;
+    // A tüskék éles csúcsa a játéktér belseje felé nézzen.
+    const baseX = isLeft ? edgeX + SPIKE_ZONE * 0.12 : edgeX + SPIKE_ZONE * 0.88;
+    const dir = isLeft ? 1 : -1;
     for (let y = -toothH; y < canvas.height + toothH; y += toothH) {
       ctx.beginPath();
       ctx.moveTo(baseX, y);
@@ -7970,24 +7935,49 @@
     for (const p of powerups) {
       ctx.save();
       ctx.translate(p.x, p.y);
-      const powerupStyle = {
-        fire:['#ffaa00','F'], life:['#00ff88','+'], shield:['#55ccff','S'], ability:['#bb77ff','⚡'],
-        rapid:['#fff06a','R'], damage:['#ff5577','D'], timewarp:['#66ddff','T'], maxpower:['#ffffff','★'],
-        novaBomb:['#ff7a33','N'], godshield:['#ffe66d','G'], berserk:['#ff3355','B']
-      }[p.type] || ['#bb77ff','?'];
-      ctx.fillStyle = powerupStyle[0];
-      ctx.shadowBlur = (p.type === 'berserk' || p.type === 'novaBomb' || p.type === 'godshield') ? 22 : 12;
-      ctx.shadowColor = ctx.fillStyle;
+      p.spin = (p.spin || 0) + 0.025;
+      const rare = p.type === 'berserk' || p.type === 'novaBomb' || p.type === 'godshield';
+      const palette = {
+        fire:'#ffaa00', life:'#38f09a', shield:'#55ccff', ability:'#bb77ff',
+        rapid:'#fff06a', damage:'#ff5577', timewarp:'#66ddff', maxpower:'#ffffff',
+        novaBomb:'#ff7a33', godshield:'#ffe66d', berserk:'#ff3355'
+      };
+      const col = palette[p.type] || '#bb77ff';
+      ctx.shadowBlur = rare ? 24 : 13;
+      ctx.shadowColor = col;
+      ctx.fillStyle = 'rgba(4,9,20,0.88)';
+      ctx.strokeStyle = col;
+      ctx.lineWidth = rare ? 2.3 : 1.7;
       ctx.beginPath();
-      ctx.arc(0, 0, (p.type === 'berserk' || p.type === 'novaBomb') ? 13 : 11, 0, Math.PI*2);
-      ctx.fill();
-      if (p.type === 'berserk' || p.type === 'novaBomb' || p.type === 'godshield') {
-        ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.stroke();
+      ctx.arc(0, 0, rare ? 13 : 11.5, 0, Math.PI*2);
+      ctx.fill(); ctx.stroke();
+
+      ctx.fillStyle = col;
+      ctx.strokeStyle = col;
+      ctx.lineWidth = 2;
+      if (p.type === 'fire') {
+        ctx.beginPath(); ctx.moveTo(0,-8); ctx.quadraticCurveTo(7,-1,3,7); ctx.quadraticCurveTo(0,10,-4,6); ctx.quadraticCurveTo(-7,1,0,-8); ctx.fill();
+      } else if (p.type === 'life') {
+        ctx.beginPath(); ctx.moveTo(0,7); ctx.bezierCurveTo(-11,0,-7,-8,-2,-5); ctx.bezierCurveTo(0,-8,2,-8,4,-5); ctx.bezierCurveTo(10,-8,12,0,0,7); ctx.fill();
+      } else if (p.type === 'shield') {
+        ctx.beginPath(); ctx.moveTo(0,-8); ctx.lineTo(7,-5); ctx.lineTo(6,2); ctx.quadraticCurveTo(4,7,0,9); ctx.quadraticCurveTo(-4,7,-6,2); ctx.lineTo(-7,-5); ctx.closePath(); ctx.stroke();
+      } else if (p.type === 'ability') {
+        ctx.beginPath(); ctx.moveTo(2,-9); ctx.lineTo(-5,1); ctx.lineTo(0,1); ctx.lineTo(-2,9); ctx.lineTo(6,-2); ctx.lineTo(1,-2); ctx.closePath(); ctx.fill();
+      } else if (p.type === 'rapid') {
+        for (let i=-1;i<=1;i++) { ctx.beginPath(); ctx.moveTo(-6,i*5-2); ctx.lineTo(1,i*5-2); ctx.lineTo(6,i*5+1); ctx.lineTo(1,i*5+4); ctx.lineTo(-6,i*5+4); ctx.stroke(); }
+      } else if (p.type === 'damage') {
+        ctx.beginPath(); ctx.arc(0,0,6,0,Math.PI*2); ctx.stroke(); ctx.beginPath(); ctx.moveTo(-9,0);ctx.lineTo(-4,0);ctx.moveTo(4,0);ctx.lineTo(9,0);ctx.moveTo(0,-9);ctx.lineTo(0,-4);ctx.moveTo(0,4);ctx.lineTo(0,9);ctx.stroke();
+      } else if (p.type === 'timewarp') {
+        ctx.rotate(p.spin); ctx.beginPath(); ctx.arc(0,0,7,0.2,Math.PI*1.55); ctx.stroke(); ctx.beginPath(); ctx.arc(0,0,3.5,Math.PI,Math.PI*2.45); ctx.stroke();
+      } else if (p.type === 'maxpower') {
+        ctx.beginPath(); for (let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, r=i%2===0?8:3.5; const x=Math.cos(a)*r,y=Math.sin(a)*r; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); ctx.fill();
+      } else if (p.type === 'novaBomb') {
+        ctx.rotate(p.spin); for (let i=0;i<3;i++){ ctx.save(); ctx.rotate(i*Math.PI*2/3); ctx.beginPath(); ctx.moveTo(0,-2); ctx.quadraticCurveTo(7,-8,8,-2); ctx.quadraticCurveTo(5,1,0,2); ctx.closePath(); ctx.fill(); ctx.restore(); } ctx.beginPath();ctx.arc(0,0,2.5,0,Math.PI*2);ctx.fill();
+      } else if (p.type === 'godshield') {
+        ctx.beginPath();ctx.moveTo(-7,-2);ctx.lineTo(-5,-8);ctx.lineTo(0,-4);ctx.lineTo(5,-8);ctx.lineTo(7,-2);ctx.closePath();ctx.stroke(); ctx.beginPath();ctx.moveTo(0,-1);ctx.lineTo(6,1);ctx.lineTo(4,7);ctx.lineTo(0,9);ctx.lineTo(-4,7);ctx.lineTo(-6,1);ctx.closePath();ctx.stroke();
+      } else if (p.type === 'berserk') {
+        ctx.beginPath();ctx.moveTo(-8,5);ctx.quadraticCurveTo(-9,-5,-3,-8);ctx.lineTo(-2,-2);ctx.lineTo(0,-9);ctx.lineTo(3,-2);ctx.lineTo(7,-7);ctx.quadraticCurveTo(10,2,6,7);ctx.quadraticCurveTo(0,11,-8,5);ctx.fill();
       }
-      ctx.fillStyle = '#000';
-      ctx.font = 'bold 11px monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText(powerupStyle[1], 0, 4);
       ctx.restore();
     }
 
@@ -8127,6 +8117,7 @@
       updateBossCoinBoostHud();
     }
   });
+  window.addEventListener('pagehide', clearBossCoinBoost);
 
   // Google OWNER OAuth callback után automatikusan visszanyitjuk a hitelesítési kaput.
   const ownerLoginParam = new URLSearchParams(location.search).get('owner_login');
