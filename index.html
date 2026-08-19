@@ -2045,6 +2045,39 @@
   #threeCanvas { display:none !important; }
   #gameCanvas.mode3d-active { background:transparent; }
 
+
+
+  /* ================= JÁTÉKMÓD VÁLTÓ ================= */
+  #modeSwitchBtn {
+    width: 100%;
+    margin-top: 10px;
+    min-height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 10px 16px;
+    box-sizing: border-box;
+    border: 1px solid rgba(255,255,255,0.24);
+    border-radius: 10px;
+    background: linear-gradient(90deg, rgba(190,35,45,0.9), rgba(245,245,245,0.94) 50%, rgba(20,125,65,0.9));
+    color: #081019;
+    text-decoration: none;
+    font-family: inherit;
+    font-weight: 900;
+    font-size: 12px;
+    letter-spacing: 1.1px;
+    text-align: center;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.28), inset 0 0 0 1px rgba(255,255,255,0.18);
+    cursor: pointer;
+    transition: transform .15s ease, filter .15s ease, box-shadow .15s ease;
+  }
+  #modeSwitchBtn:hover { transform: translateY(-1px); filter: brightness(1.08); box-shadow: 0 10px 32px rgba(0,0,0,0.34); }
+  #modeSwitchBtn:active { transform: translateY(1px); }
+  #modeSwitchBtn .modeIcon { font-size: 17px; }
+  #modeSwitchBtn .modeText { display: flex; flex-direction: column; line-height: 1.12; }
+  #modeSwitchBtn .modeText small { margin-top: 3px; font-size: 8px; letter-spacing: .9px; opacity: .68; }
+
 </style>
 </head>
 <body>
@@ -2361,6 +2394,7 @@
   <div id="menuShell">
     <section id="menuHero">
       <h1><span class="titleBolt" aria-hidden="true">⚡</span><span class="titleText">CSILLAGVÉDŐ</span><span class="titleBolt" aria-hidden="true">⚡</span></h1>
+      <div style="margin:-4px 0 9px;text-align:center;font-size:9px;font-weight:900;letter-spacing:2px;color:#e8eef6;opacity:.86;">FUN MÓD</div>
       <div id="profileBadge">
         <span class="profileStatusDot"></span>
         <span id="profileNameLabel">JELÖLT: NINCS PROFIL</span>
@@ -2428,6 +2462,10 @@
 
       <div class="menuControlHint">← / → HAJÓVÁLTÁS &nbsp; • &nbsp; E = KÉPESSÉG &nbsp; • &nbsp; SZÓKÖZ / KATTINTÁS TÜZELÉS</div>
       <button id="startBtn"><span>INDÍTÁS</span><small id="startBtnSub">KAMPÁNY MEGKEZDÉSE</small></button>
+      <a id="modeSwitchBtn" href="normal.html" aria-label="Váltás a normál Csillagvédő verzióra">
+        <span class="modeIcon">🚀</span>
+        <span class="modeText">NORMÁL VERZIÓ<small>ŰRCSATA • EREDETI JÁTÉKMÓD</small></span>
+      </a>
     </section>
 
     <aside id="leaderboardPanel">
@@ -4819,11 +4857,6 @@
     return en && en.archetype ? (en.archetype.model || en.archetype.pattern || 'destroyer') : 'destroyer';
   }
 
-  function bossVisualOf(en) {
-    if (!en || !en.archetype) return bossModelOf(en);
-    return en.archetype.visual || en.archetype.model || en.archetype.pattern || 'destroyer';
-  }
-
   function bossDeathPalette(en) {
     const model = bossModelOf(en);
     if (model === 'vortex') return ['#cc66ff', '#ff99ff', '#ffffff'];
@@ -5988,38 +6021,21 @@
 
           const deathPalette = bossDeathPalette(en);
           const deathModel = bossModelOf(en);
-          const deathVisual = bossVisualOf(en);
-          const deathProgress = 1 - Math.max(0, en.dyingTimer) / 450;
-
-          // Egyedi köztes sérülés-effektek. Nem csak a végén robban fel a boss:
-          // a saját kellékei/modellelemei fokozatosan esnek szét.
-          const pulseEvery = deathProgress < 0.30 ? 18 : (deathProgress < 0.72 ? 12 : 8);
-          if (en.dyingTimer % pulseEvery === 0 && en.dyingTimer > 0) {
-            let rx = en.x + Math.random()*en.w;
-            let ry = en.y + Math.random()*en.h;
-            let burstCount = 10;
-            if (deathVisual === 'mediaMinister') { rx = en.x + (Math.random()<0.5 ? en.w*0.12 : en.w*0.88); ry = en.y + en.h*0.58; burstCount = 13; }
-            else if (deathVisual === 'treasuryMinister') { ry = en.y + en.h*0.78; burstCount = 12; }
-            else if (deathVisual === 'foispan') { rx = en.x + (Math.random()<0.5 ? en.w*0.20 : en.w*0.80); burstCount = 15; }
-            else if (deathVisual === 'propaganda') { rx = en.x + (Math.random()<0.5 ? en.w*0.18 : en.w*0.82); ry = en.y + en.h*0.52; burstCount = 14; }
-            else if (deathVisual === 'partyLeader') { ry = en.y + en.h*0.74; burstCount = 13; }
-            else if (deathVisual === 'easternAlliance') { ry = en.y + en.h*0.55; burstCount = 16; }
-            else if (deathVisual === 'narancsDeputy') { ry = en.y + en.h*0.70; burstCount = 11; }
-            else if (deathModel === 'fortress') burstCount = 14;
-            else if (deathModel === 'crystal') burstCount = 9;
-
-            spawnParticles(rx, ry, deathPalette[(en.dyingTimer / pulseEvery) % deathPalette.length | 0], burstCount);
-            if (deathProgress > 0.58) {
-              spawnParticles(en.x + en.w/2, en.y + en.h*0.58, deathPalette[1], 5);
+          if (en.dyingTimer % 10 === 0 && en.dyingTimer > 0) {
+            const rx = en.x + Math.random()*en.w;
+            const ry = en.y + Math.random()*en.h;
+            const burstCount = deathModel === 'fortress' ? 14 : (deathModel === 'crystal' ? 9 : 11);
+            spawnParticles(rx, ry, deathPalette[(en.dyingTimer / 10) % deathPalette.length | 0], burstCount);
+            if (deathModel === 'seraph' || deathModel === 'vortex') {
+              spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[1], 4);
             }
             playHit();
           }
 
           if (en.dyingTimer <= 0) {
-            const finalBurst = deathVisual === 'easternAlliance' ? 80 : (deathVisual === 'foispan' ? 72 : 60);
-            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[0], finalBurst);
-            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[1], 40);
-            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[2], 28);
+            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[0], 50);
+            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[1], 36);
+            spawnParticles(en.x + en.w/2, en.y + en.h/2, deathPalette[2], 24);
             playExplosion(true);
 
             // Végleges állapot: innen már nem indulhat újra a death animation.
@@ -6958,149 +6974,83 @@
     }
 
     if (en.type === 'boss' && en.dying) {
-      // TELJESEN EGYEDI BOSS-HALÁLOK: nem közös zsugorodó kör.
       const progress = 1 - Math.max(0, en.dyingTimer) / 450;
-      const stage1 = Math.min(1, progress / 0.28);                  // sérülés / megtorpanás
-      const stage2 = Math.max(0, Math.min(1, (progress-0.28)/0.48)); // eldőlés / szétesés
-      const stage3 = Math.max(0, Math.min(1, (progress-0.76)/0.24)); // végső széthullás
-      const pulse = 0.55 + Math.abs(Math.sin(frame * 0.24)) * 0.45;
+      const pulse = 0.55 + Math.abs(Math.sin(frame * 0.25)) * 0.45;
       const model = bossModelOf(en);
-      const visual = bossVisualOf(en);
       const deathPalette = bossDeathPalette(en);
-      const cx = en.w/2, cy = en.h/2;
-      ctx.shadowBlur = 18 + stage3 * 22;
+      ctx.translate(en.w/2, en.h/2);
+      ctx.scale(Math.max(0.16, 1 - progress * 0.78), Math.max(0.16, 1 - progress * 0.78));
+      ctx.translate(-en.w/2, -en.h/2);
+      ctx.shadowBlur = 26;
       ctx.shadowColor = deathPalette[0];
 
-      function spark(x,y,r=5,col=deathPalette[0],alpha=1){
-        ctx.save(); ctx.globalAlpha=alpha; ctx.fillStyle=col; ctx.beginPath(); ctx.arc(x,y,r,0,Math.PI*2); ctx.fill(); ctx.restore();
-      }
-      function crack(x1,y1,x2,y2,col='#ffffff'){
-        ctx.save(); ctx.strokeStyle=col; ctx.lineWidth=1.4; ctx.globalAlpha=0.55+stage2*0.35; ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo((x1+x2)/2+4,y1+(y2-y1)*0.42); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
-      }
-      function drawHead(x,y,r,skin='#e2b18b'){
-        ctx.fillStyle=skin; ctx.beginPath(); ctx.ellipse(x,y,r,r*1.16,0,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='#2a211d';ctx.beginPath();ctx.arc(x,y-r*0.48,r,Math.PI,Math.PI*2);ctx.fill();
-      }
-
-      if (visual === 'narancsDeputy') {
-        // Narancs Képviselő: meginog, ráborul a pulpitusra, majd az egész oldalra dől.
-        const fall = stage2;
-        ctx.save();
-        ctx.translate(cx, en.h*0.72); ctx.rotate(fall*1.25); ctx.translate(-cx,-en.h*0.72);
-        ctx.fillStyle='#20242d';
-        ctx.beginPath();ctx.moveTo(en.w*0.28,en.h);ctx.lineTo(en.w*0.36,en.h*0.48);ctx.lineTo(en.w*0.64,en.h*0.48);ctx.lineTo(en.w*0.72,en.h);ctx.closePath();ctx.fill();
-        drawHead(cx + stage1*3, en.h*0.30 + fall*9, en.w*0.16);
-        ctx.fillStyle='#ff781f';ctx.beginPath();ctx.moveTo(cx-3,en.h*0.49);ctx.lineTo(cx+3,en.h*0.49);ctx.lineTo(cx+7,en.h*0.85);ctx.lineTo(cx,en.h*0.94);ctx.lineTo(cx-7,en.h*0.85);ctx.closePath();ctx.fill();
-        ctx.restore();
-        ctx.save();ctx.translate(0,stage2*10);ctx.rotate(-stage2*0.08);ctx.fillStyle='#f0f0f0';ctx.fillRect(en.w*0.13,en.h*0.77,en.w*0.74,en.h*0.18);ctx.restore();
-        if(stage2>.35){ crack(en.w*.2,en.h*.80,en.w*.48,en.h*.95); crack(en.w*.78,en.h*.79,en.w*.57,en.h*.95); }
-        spark(cx,en.h*.64,5+stage3*12,'#ff8b2f',0.6+pulse*.35);
-
-      } else if (visual === 'mediaMinister') {
-        // Médiaminiszter: a két kamera/monitor kiszakad, a figura hátraesik.
-        const fall=stage2;
-        for(const side of [-1,1]){
-          ctx.save();
-          ctx.translate(cx + side*en.w*.34, en.h*.60);
-          ctx.rotate(side*(0.25 + fall*1.45));
-          ctx.translate(side*fall*42, -fall*12);
-          ctx.fillStyle='#5c168f';ctx.fillRect(-15,-12,30,24);
-          ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(0,0,7,0,Math.PI*2);ctx.fill();
-          ctx.restore();
+      if (model === 'vortex') {
+        ctx.strokeStyle = deathPalette[0];
+        ctx.lineWidth = 3;
+        for (let i=0; i<4; i++) {
+          ctx.globalAlpha = 0.35 + pulse * 0.4;
+          ctx.beginPath();
+          ctx.arc(en.w/2, en.h/2, 10 + i*10 + progress*28, en.phase + i, en.phase + i + Math.PI*1.45);
+          ctx.stroke();
         }
-        ctx.save();ctx.translate(cx,en.h*.72);ctx.rotate(-fall*1.10);ctx.translate(-cx,-en.h*.72);
-        ctx.fillStyle='#171723';ctx.fillRect(en.w*.27,en.h*.44,en.w*.46,en.h*.49);drawHead(cx,en.h*.31,en.w*.15,'#d9a77f');ctx.restore();
-        ctx.strokeStyle='#c879ff';ctx.lineWidth=3;ctx.globalAlpha=1-stage3*.7;ctx.beginPath();ctx.arc(cx,en.h*.31,en.w*.24,Math.PI*1.02,Math.PI*1.98);ctx.stroke();ctx.globalAlpha=1;
-        for(let i=0;i<4;i++) spark(cx + (i-1.5)*16, en.h*.54 + Math.sin(i)*8, 3+stage3*4, i%2?'#fff':'#c879ff',0.7);
-
-      } else if (visual === 'treasuryMinister') {
-        // Közpénzügyi Miniszter: elejti az aktatáskát, az kinyílik, érmék repülnek szét, majd térdre/oldalra rogy.
-        const fall=stage2;
-        ctx.save();ctx.translate(cx,en.h*.70);ctx.rotate(fall*.92);ctx.translate(-cx,-en.h*.70);
-        ctx.fillStyle='#1c2630';ctx.fillRect(en.w*.27,en.h*.46,en.w*.46,en.h*.49);drawHead(cx,en.h*.30,en.w*.15,'#e0ad86');ctx.restore();
-        ctx.save();
-        ctx.translate(cx, en.h*.78 + fall*30);ctx.rotate(-.16 - fall*.55);
-        ctx.fillStyle='#d8b52d';ctx.fillRect(-27,-10,54,24);ctx.strokeStyle='#fff1a8';ctx.strokeRect(-27,-10,54,24);ctx.fillStyle='#fff1a8';ctx.font='bold 17px monospace';ctx.textAlign='center';ctx.fillText('Ft',0,9);ctx.restore();
-        const coinP=Math.max(0,(progress-.18)/.82);
-        for(let i=0;i<12;i++){
-          const a=-Math.PI*.9 + i*(Math.PI*1.8/11);
-          const dist=coinP*(28+(i%4)*11);
-          spark(cx+Math.cos(a)*dist,en.h*.72+Math.sin(a)*dist+coinP*24,4,'#ffe66c',1-stage3*.35);
-        }
-
-      } else if (visual === 'foispan') {
-        // Vármegyei Főispán: a négy torony egymás után bedől, a központi kapu összeomlik.
-        const collapse=stage2;
-        const towers=[.10,.34,.66,.90];
-        towers.forEach((px,i)=>{
-          const local=Math.max(0,Math.min(1,(collapse*1.45)-i*.12));
-          ctx.save();ctx.translate(en.w*px,en.h*.56);ctx.rotate((i<2?1:-1)*local*(.55+i*.10));ctx.translate(-en.w*px,-en.h*.56);
-          ctx.fillStyle=i%2?'#8c2b35':'#6f2029';ctx.fillRect(en.w*px-8,en.h*.17,16,en.h*.54);ctx.restore();
-        });
-        ctx.save();ctx.translate(0,collapse*24);ctx.scale(1,Math.max(.18,1-collapse*.78));ctx.fillStyle='#5b1720';ctx.fillRect(en.w*.14,en.h*.37,en.w*.72,en.h*.55);ctx.restore();
-        drawHead(cx,en.h*.43+collapse*22,en.w*.12,'#f0c29d');
-        if(collapse>.25){for(let i=0;i<6;i++) crack(en.w*.18+i*13,en.h*.44,en.w*.28+i*12,en.h*.85,'#ffd8a8');}
-        spark(cx,en.h*.64,6+stage3*14,'#ffb347',.75);
-
-      } else if (visual === 'propaganda') {
-        // Propaganda Államtitkár: a két megafon leszakad és ellenkező irányba repül, a központi alak hanyatt esik.
-        const fall=stage2;
-        for(const side of [-1,1]){
-          ctx.save();ctx.translate(cx+side*38,en.h*.52);ctx.translate(side*fall*55,-fall*18);ctx.rotate(side*(.4+fall*1.8));
-          ctx.fillStyle='#6fb7ff';ctx.beginPath();ctx.moveTo(-5,-8);ctx.lineTo(side*28,-18);ctx.lineTo(side*28,18);ctx.closePath();ctx.fill();ctx.restore();
-        }
-        ctx.save();ctx.translate(cx,en.h*.72);ctx.rotate(fall*1.32);ctx.translate(-cx,-en.h*.72);
-        ctx.fillStyle='#13233c';ctx.fillRect(en.w*.31,en.h*.44,en.w*.38,en.h*.49);drawHead(cx,en.h*.30,en.w*.14,'#dfad86');ctx.restore();
-        ctx.strokeStyle='#bde1ff';ctx.lineWidth=2;ctx.globalAlpha=Math.max(0,1-stage2);
-        for(let r=0;r<3;r++){ctx.beginPath();ctx.arc(cx,en.h*.55,24+r*12,0.15*Math.PI,0.85*Math.PI);ctx.stroke();}ctx.globalAlpha=1;
-
-      } else if (visual === 'partyLeader') {
-        // Pártelnök Vezér: a mikrofonok eldőlnek, az emelvény előrebukik, a figura eltűnik mögötte.
-        const fall=stage2;
-        ctx.save();ctx.translate(cx,en.h*.82);ctx.rotate(-fall*.95);ctx.translate(-cx,-en.h*.82);
-        ctx.fillStyle='#1e232b';ctx.fillRect(en.w*.18,en.h*.52,en.w*.64,en.h*.44);
-        ctx.fillStyle='#ef7d22';ctx.fillRect(en.w*.45,en.h*.54,en.w*.10,en.h*.31);
-        drawHead(cx,en.h*.30+fall*18,en.w*.16,'#e2b18b');
-        ctx.restore();
-        ctx.strokeStyle='#ddd';ctx.lineWidth=2;
-        [0.34,0.5,0.66].forEach((px,i)=>{ctx.save();ctx.translate(en.w*px,en.h*.72);ctx.rotate((i-1)*.25 + fall*(i===1?.65:(i===0?-1.0:1.0)));ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-20);ctx.stroke();ctx.restore();});
-        const bands=['#ce2939','#f5f5f5','#477050'];
-        bands.forEach((col,i)=>spark(en.w*(.20+i*.30),en.h*.82+stage3*20,6+stage3*3,col,1-stage3*.25));
-
-      } else if (visual === 'easternAlliance') {
-        // Keleti Szövetséges: előbb elveszíti a váll-lapokat/csillagot, majd forogva lezuhan.
-        const fall=stage2;
-        ctx.save();ctx.translate(cx,cy);ctx.translate(fall*26,fall*95);ctx.rotate(fall*2.15);ctx.translate(-cx,-cy);
-        ctx.fillStyle='#18233d';ctx.beginPath();ctx.moveTo(en.w*.18,en.h);ctx.lineTo(en.w*.30,en.h*.42);ctx.lineTo(en.w*.70,en.h*.42);ctx.lineTo(en.w*.82,en.h);ctx.closePath();ctx.fill();
-        drawHead(cx,en.h*.28,en.w*.15,'#d8ab85');
-        ctx.restore();
-        for(const side of [-1,1]){ctx.save();ctx.translate(cx+side*34,en.h*.50);ctx.translate(side*fall*54,-fall*26);ctx.rotate(side*fall*1.8);ctx.fillStyle='#9cbcff';ctx.fillRect(-12,-4,24,8);ctx.restore();}
-        ctx.save();ctx.translate(cx,en.h*.76);ctx.translate(0,stage2*55);ctx.rotate(stage2*2.8);ctx.fillStyle='#dce8ff';ctx.font='bold 28px serif';ctx.textAlign='center';ctx.fillText('★',0,0);ctx.restore();
-        if(stage3>.15){for(let i=0;i<7;i++) spark(cx+Math.cos(i)*stage3*48,cy+Math.sin(i*1.7)*stage3*42,4+stage3*5,i%2?deathPalette[0]:'#fff',.8);}
-
-      } else if (model === 'vortex') {
-        // Tartalék régi Örvénylő: beszippantja saját részeit, majd szétszakad.
-        ctx.strokeStyle=deathPalette[0];ctx.lineWidth=3;
-        for(let i=0;i<5;i++){ctx.globalAlpha=.25+pulse*.45;ctx.beginPath();ctx.arc(cx,cy,12+i*11-stage2*i*2,en.phase+i+stage2*4,en.phase+i+Math.PI*1.55+stage2*4);ctx.stroke();}
-        spark(cx,cy,8+stage3*18,'#fff',.8);
       } else if (model === 'crystal') {
-        // Tartalék kristályboss: valódi szilánkokra törik.
-        for(let i=0;i<10;i++){const a=Math.PI*2*i/10;const dist=stage2*(24+(i%4)*12);ctx.save();ctx.translate(cx+Math.cos(a)*dist,cy+Math.sin(a)*dist);ctx.rotate(a+stage2*2);ctx.fillStyle=deathPalette[i%3];ctx.beginPath();ctx.moveTo(0,-10);ctx.lineTo(7,8);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.restore();}
+        ctx.globalAlpha = 0.9;
+        for (let i=0; i<8; i++) {
+          const a = (Math.PI*2/8) * i + frame * 0.04;
+          ctx.fillStyle = deathPalette[i % deathPalette.length];
+          ctx.beginPath();
+          ctx.moveTo(en.w/2, en.h/2);
+          ctx.lineTo(en.w/2 + Math.cos(a) * (18 + progress*34), en.h/2 + Math.sin(a) * (18 + progress*34));
+          ctx.lineTo(en.w/2 + Math.cos(a + 0.18) * (8 + progress*18), en.h/2 + Math.sin(a + 0.18) * (8 + progress*18));
+          ctx.closePath();
+          ctx.fill();
+        }
       } else if (model === 'fortress') {
-        // Tartalék erőd: blokkokra roppan.
-        for(let i=0;i<8;i++){const col=i%4,row=(i/4)|0;ctx.save();ctx.translate(col*en.w/4+en.w/8,row*en.h/2+en.h/4);ctx.translate((col-1.5)*stage2*18,(row?1:-1)*stage2*22);ctx.rotate((col-1.5)*stage2*.25);ctx.fillStyle=deathPalette[i%3];ctx.fillRect(-en.w/9,-en.h/8,en.w/4.8,en.h/3.2);ctx.restore();}
+        for (let i=0; i<6; i++) {
+          ctx.fillStyle = deathPalette[i % deathPalette.length];
+          const w = 18 + (i % 3) * 4;
+          const h = 12 + ((i + 1) % 3) * 6;
+          const ox = (i - 2.5) * 18;
+          const oy = (i % 2 === 0 ? -1 : 1) * (6 + progress*16);
+          ctx.fillRect(en.w/2 - w/2 + ox, en.h/2 - h/2 + oy, w, h);
+        }
       } else if (model === 'seraph') {
-        // Tartalék Szeráf: szárnyak leválnak, mag lezuhan.
-        for(const side of [-1,1]){ctx.save();ctx.translate(cx+side*20,cy);ctx.translate(side*stage2*54,-stage2*16);ctx.rotate(side*stage2*1.15);ctx.strokeStyle=deathPalette[0];ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(side*38,-18);ctx.lineTo(side*48,24);ctx.stroke();ctx.restore();}
-        spark(cx,cy+stage2*38,11+stage3*12,'#fff',.9);
+        ctx.globalAlpha = 0.85;
+        ctx.strokeStyle = deathPalette[0];
+        ctx.lineWidth = 3;
+        for (const side of [-1,1]) {
+          ctx.beginPath();
+          ctx.moveTo(en.w/2, en.h/2);
+          ctx.quadraticCurveTo(en.w/2 + side*(22 + progress*12), en.h/2 - (20 + progress*20), en.w/2 + side*(42 + progress*24), en.h/2 + (10 + progress*12));
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(en.w/2, en.h/2, 10 + progress*8, 0, Math.PI*2);
+        ctx.fill();
+      } else if (model === 'orban') {
+        const bands = ['#ff4444', '#f6f6f6', '#48d26d'];
+        bands.forEach((col, idx) => {
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.45 + pulse * 0.3;
+          ctx.beginPath();
+          ctx.arc(en.w/2, en.h/2, 14 + idx*10 + progress*18, 0, Math.PI*2);
+          ctx.fill();
+        });
       } else {
-        // Tartalék Pusztító: oldalra fordulva lezuhan és darabokat veszít.
-        ctx.save();ctx.translate(cx,cy);ctx.translate(stage2*24,stage2*72);ctx.rotate(stage2*1.45);ctx.translate(-cx,-cy);ctx.fillStyle=deathPalette[0];ctx.beginPath();ctx.moveTo(en.w*.1,en.h*.25);ctx.lineTo(cx,0);ctx.lineTo(en.w*.9,en.h*.25);ctx.lineTo(en.w*.75,en.h);ctx.lineTo(en.w*.25,en.h);ctx.closePath();ctx.fill();ctx.restore();
-        for(let i=0;i<5;i++) spark(cx+(i-2)*stage2*18,cy+(i%2?1:-1)*stage2*20,4+stage3*4,deathPalette[i%3],.75);
+        ctx.globalAlpha = 0.85;
+        ctx.fillStyle = Math.floor(frame/3) % 2 === 0 ? '#ffffff' : deathPalette[0];
+        ctx.beginPath();
+        ctx.arc(en.w/2, en.h/2, Math.max(8, en.w*0.18 + progress*22), 0, Math.PI*2);
+        ctx.fill();
+        for (let i=0; i<6; i++) {
+          const a = (Math.PI*2/6) * i + frame*0.05;
+          ctx.fillStyle = deathPalette[(i+1)%deathPalette.length];
+          ctx.beginPath();
+          ctx.arc(en.w/2 + Math.cos(a)*(14+progress*24), en.h/2 + Math.sin(a)*(14+progress*24), 4 + progress*4, 0, Math.PI*2);
+          ctx.fill();
+        }
       }
-
-      // Végső fehér villanás csak a legutolsó pillanatokban, nem maga az egész animáció.
-      if(stage3>0){ctx.save();ctx.globalAlpha=stage3*0.55;ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(cx,cy,8+stage3*30,0,Math.PI*2);ctx.fill();ctx.restore();}
       ctx.globalAlpha = 1;
       ctx.restore();
       return;
